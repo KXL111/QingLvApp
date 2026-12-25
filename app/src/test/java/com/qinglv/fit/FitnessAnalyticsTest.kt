@@ -3,6 +3,7 @@ package com.qinglv.fit
 import com.qinglv.fit.data.model.BodyRecord
 import com.qinglv.fit.data.model.ExerciseLoad
 import com.qinglv.fit.domain.FitnessAnalytics
+import com.qinglv.fit.domain.TrendPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -112,5 +113,41 @@ class FitnessAnalyticsTest {
         assertNull(ExerciseLoad.parse("3", "10", "-1"))
         assertNull(ExerciseLoad.parse("3", "10", ""))
         assertNull(ExerciseLoad.parse("3", "10", "12.555"))
+    }
+
+    @Test
+    fun metricDetail_emptyAndSinglePoint() {
+        val empty = FitnessAnalytics.calculateMetricDetail(emptyList())
+        assertEquals(0, empty.count)
+        assertNull(empty.averageValue)
+        assertNull(empty.minPoint)
+        assertNull(empty.maxPoint)
+        assertNull(empty.weeklyRate)
+
+        val single = FitnessAnalytics.calculateMetricDetail(listOf(TrendPoint(100L, 71.5)))
+        assertEquals(1, single.count)
+        assertEquals(71.5, single.averageValue!!, 0.001)
+        assertEquals(71.5, single.minPoint!!.value, 0.001)
+        assertEquals(71.5, single.maxPoint!!.value, 0.001)
+        assertEquals(0.0, single.amplitude!!, 0.001)
+        assertNull(single.percentChange)
+        assertNull(single.weeklyRate)
+    }
+
+    @Test
+    fun metricDetail_multiPointComputesMeanMinMaxAndWeeklyRate() {
+        val pts = listOf(
+            TrendPoint(100L, 74.0),
+            TrendPoint(107L, 72.5),
+            TrendPoint(114L, 71.0)
+        )
+        val detail = FitnessAnalytics.calculateMetricDetail(pts)
+        assertEquals(3, detail.count)
+        assertEquals(72.5, detail.averageValue!!, 0.001)
+        assertEquals(71.0, detail.minPoint!!.value, 0.001)
+        assertEquals(74.0, detail.maxPoint!!.value, 0.001)
+        assertEquals(3.0, detail.amplitude!!, 0.001)
+        assertEquals(-4.054, detail.percentChange!!, 0.01)
+        assertEquals(-1.5, detail.weeklyRate!!, 0.001)
     }
 }

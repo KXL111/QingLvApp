@@ -4,22 +4,22 @@ import androidx.compose.ui.graphics.Color
 import com.qinglv.fit.data.model.BodyMetric
 
 // 操作统一用青绿，蓝紫区分体重和体脂，橙色标记有氧数据。
-val AppleBg = Color(0xFFF5F7FB)
+val AppleBg = Color(0xFFF2F7F6)
 val AppleCard = Color.White
-val AppleFill = Color(0xFFE3E8F2)
-val AppleFillSoft = Color(0xFFF0F3FA)
-val AppleSeparator = Color(0xFFE4E9F1)
-val AppleObsidian = Color(0xFF00645C)
-val AppleLabel = Color(0xFF17243B)
-val AppleSecondary = Color(0xFF51617A)
-val AppleTertiary = Color(0xFF606F86)
-val MineralBlue = Color(0xFF285ED8)
-val MineralBlueSoft = Color(0xFFE5F0FF)
-val SlateViolet = Color(0xFF7043CF)
-val SlateVioletSoft = Color(0xFFEFE9FF)
-val BotanicalGreen = Color(0xFF00735F)
-val BotanicalGreenLight = Color(0xFF18D6A3)
-val BotanicalGreenSoft = Color(0xFFD4F9EB)
+val AppleFill = Color(0xFFDCE9E6)
+val AppleFillSoft = Color(0xFFEAF3F1)
+val AppleSeparator = Color(0xFFD7E5E2)
+val AppleObsidian = Color(0xFF005D54)
+val AppleLabel = Color(0xFF102F34)
+val AppleSecondary = Color(0xFF425E62)
+val AppleTertiary = Color(0xFF536D71)
+val MineralBlue = Color(0xFF165CB9)
+val MineralBlueSoft = Color(0xFFE4EFFF)
+val SlateViolet = Color(0xFF7040B9)
+val SlateVioletSoft = Color(0xFFF1E9FF)
+val BotanicalGreen = Color(0xFF006D59)
+val BotanicalGreenLight = Color(0xFF17BD93)
+val BotanicalGreenSoft = Color(0xFFD1F3E8)
 
 fun BodyMetric.accentColor() = when (id) {
     "weight" -> MineralBlue
@@ -27,16 +27,16 @@ fun BodyMetric.accentColor() = when (id) {
     else -> Color(colorHex)
 }
 
-val EditorialCrimson = Color(0xFFD63B4C)
-val EditorialCrimsonLight = Color(0xFFEB6B7A)
-val EditorialCrimsonSoft = Color(0xFFFDECEF)
+val EditorialCrimson = Color(0xFFB52E50)
+val EditorialCrimsonLight = Color(0xFFEA6684)
+val EditorialCrimsonSoft = Color(0xFFFCE9EF)
 
-val BurnishedAmber = Color(0xFFB24112)
-val BurnishedAmberLight = Color(0xFFFF8246)
-val BurnishedAmberSoft = Color(0xFFFFEADB)
+val BurnishedAmber = Color(0xFFA3450B)
+val BurnishedAmberLight = Color(0xFFF58942)
+val BurnishedAmberSoft = Color(0xFFFFECD9)
 
-val AppleRed = Color(0xFFC94442)
-val AppleRedSoft = Color(0xFFFCEEEF)
+val AppleRed = Color(0xFFB33140)
+val AppleRedSoft = Color(0xFFFCEAED)
 
 // 统一语义别名
 val AppleBlue = MineralBlue
@@ -61,7 +61,7 @@ val InkCharcoal = AppleLabel
 val InkSlate = AppleSecondary
 val InkMist = AppleTertiary
 val SageGreen = BotanicalGreen
-val SageDark = Color(0xFF1F6E43)
+val SageDark = Color(0xFF135F47)
 val SageSoft = BotanicalGreenSoft
 val AmberTerracotta = BurnishedAmber
 val AmberSoft = BurnishedAmberSoft

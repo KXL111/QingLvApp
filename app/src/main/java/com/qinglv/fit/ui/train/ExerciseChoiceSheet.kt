@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qinglv.fit.data.ExerciseCatalog
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.SplitDay
 import com.qinglv.fit.ui.components.AssetExerciseImage
 import com.qinglv.fit.ui.components.PressablePillButton
@@ -26,16 +27,25 @@ import com.qinglv.fit.ui.theme.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExerciseChoiceSheet(
-    day: SplitDay, choices: Set<String>, completed: Set<String>,
-    onDismiss: () -> Unit, onSave: (Set<String>) -> Unit
+    day: SplitDay,
+    splitPlan: Map<SplitDay, Set<BodyPart>>,
+    choices: Set<String>,
+    completed: Set<String>,
+    onDismiss: () -> Unit,
+    onSave: (Set<String>) -> Unit
 ) {
-    val pairs = remember(day) { ExerciseCatalog.pairs(day) }
+    val pairs = remember(day, splitPlan) { ExerciseCatalog.pairs(day, splitPlan) }
     val initial = pairs.map { it.second.id }.filter { it in choices }.toSet()
     var pending by remember(day, initial) { mutableStateOf(initial) }
     FocusSheet(onDismiss) {
         Column(Modifier.fillMaxHeight(0.92f).padding(horizontal = 20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("${day.shortTitle} · 换动作", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "${ExerciseCatalog.dayTitle(day, splitPlan)} · 换动作",
+                    Modifier.weight(1f),
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold
+                )
                 TextButton(onClick = { pending = emptySet() }) { Text("恢复默认") }
             }
             Text("每组任选一个，已完成的动作下次再换。", fontSize = 13.sp, color = InkSlate)

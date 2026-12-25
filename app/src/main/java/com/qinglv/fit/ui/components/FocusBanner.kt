@@ -38,7 +38,7 @@ fun FocusBanner(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFF8AE5CC), Color(0xFFC8F3D3))))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF79DFC6), Color(0xFFC8F0DA))))
             .drawWithCache {
                 val w = size.width
                 val h = size.height
@@ -58,7 +58,7 @@ fun FocusBanner(
     ) {
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(headline, color = Color(0xFF063F3A), fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
+                Text(headline, color = Color(0xFF083F36), fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
                 if (progress != null) {
                     Spacer(Modifier.height(9.dp))
                     Box(

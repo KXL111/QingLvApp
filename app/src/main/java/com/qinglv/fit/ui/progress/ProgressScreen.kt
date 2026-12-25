@@ -1,6 +1,8 @@
 package com.qinglv.fit.ui.progress
 
+import com.qinglv.fit.ui.components.FocusCard
 import com.qinglv.fit.ui.components.FocusDialog
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -36,8 +38,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -69,6 +73,8 @@ import androidx.compose.ui.unit.sp
 import com.qinglv.fit.data.model.BodyMetric
 import com.qinglv.fit.data.model.CheckInRecord
 import com.qinglv.fit.domain.FitnessAnalytics
+import com.qinglv.fit.domain.MetricDetailSummary
+import com.qinglv.fit.domain.MetricTrendStats
 import com.qinglv.fit.domain.TrendPoint
 import com.qinglv.fit.ui.MainUiState
 import com.qinglv.fit.ui.components.AnimatedMetricNumber
@@ -118,6 +124,7 @@ fun ProgressScreen(
     var showAttributionDialog by remember { mutableStateOf(false) }
     var showSampleConfirm by remember { mutableStateOf(false) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var showExpandedChart by remember { mutableStateOf(false) }
 
     var selectedMetricId by rememberSaveable { mutableStateOf(uiState.metrics.firstOrNull()?.id ?: "weight") }
     var rangeIndex by rememberSaveable { mutableIntStateOf(1) } // 0=7天, 1=30天, 2=90天, 3=全部
@@ -132,6 +139,11 @@ fun ProgressScreen(
         if (uiState.metrics.isNotEmpty() && uiState.metrics.none { it.id == selectedMetricId }) {
             selectedMetricId = uiState.metrics.first().id
         }
+    }
+
+    DisposableEffect(showExpandedChart) {
+        if (showExpandedChart) onChartScrubActiveChange(true)
+        onDispose { if (showExpandedChart) onChartScrubActiveChange(false) }
     }
 
     val activeMetric: BodyMetric? = uiState.metrics.firstOrNull { it.id == selectedMetricId }
@@ -264,7 +276,28 @@ fun ProgressScreen(
                                 }
                             }
                         }
-
+                        if (activeMetric != null) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(SoftLinen)
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        scrubbedPoint = null
+                                        showExpandedChart = true
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.OpenInFull,
+                                    contentDescription = "放大趋势图",
+                                    tint = InkSlate,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -323,6 +356,10 @@ fun ProgressScreen(
                             points = trendStats.points,
                             unit = activeMetric.unit,
                             accentColor = accent,
+                            onChartTap = {
+                                scrubbedPoint = null
+                                showExpandedChart = true
+                            },
                             onScrubChange = { scrubbedPoint = it },
                             onScrubActiveChange = onChartScrubActiveChange
                         )
@@ -555,6 +592,22 @@ fun ProgressScreen(
         )
     }
 
+    if (showExpandedChart && activeMetric != null) {
+        val detail = remember(trendStats.points) {
+            FitnessAnalytics.calculateMetricDetail(trendStats.points)
+        }
+        FocusCard(onDismiss = { showExpandedChart = false }) {
+            ExpandedTrendCardContent(
+                activeMetric = activeMetric,
+                rangeLabel = rangeOptions[rangeIndex].first,
+                trendStats = trendStats,
+                detail = detail,
+                todayEpochDay = uiState.todayEpochDay,
+                onClose = { showExpandedChart = false }
+            )
+        }
+    }
+
     if (showAttributionDialog) {
         val links = LocalUriHandler.current
         val context = LocalContext.current
@@ -581,6 +634,165 @@ fun ProgressScreen(
                     Text("知道了", color = SageGreen, fontWeight = FontWeight.SemiBold)
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun ExpandedTrendCardContent(
+    activeMetric: BodyMetric,
+    rangeLabel: String,
+    trendStats: MetricTrendStats,
+    detail: MetricDetailSummary,
+    todayEpochDay: Long,
+    onClose: () -> Unit
+) {
+    val accent = activeMetric.accentColor()
+    val deltaUnit = if (activeMetric.id == "body_fat") "百分点" else activeMetric.unit
+    var expandedScrub by remember(activeMetric.id, rangeLabel, trendStats.points) {
+        mutableStateOf<TrendPoint?>(null)
+    }
+
+    val scrubDelta = remember(expandedScrub, trendStats.points) {
+        val current = expandedScrub ?: return@remember null
+        val idx = trendStats.points.indexOfFirst { it.dateEpochDay == current.dateEpochDay }
+        if (idx > 0) current.value - trendStats.points[idx - 1].value else null
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(accent.copy(alpha = 0.085f), Color.Transparent, Color.Transparent)
+                )
+            )
+            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 22.dp)
+    ) {
+        // Minimal header: current metric + range label & close button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(accent)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "${activeMetric.name} · $rangeLabel",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InkCharcoal
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(SoftLinen)
+                    .clickable(onClick = onClose),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "关闭",
+                    tint = InkCharcoal,
+                    modifier = Modifier.size(17.dp)
+                )
+            }
+        }
+
+        // Hero value + interval change
+        val displayVal = expandedScrub?.value ?: trendStats.latestValue
+        val shown = expandedScrub ?: trendStats.points.lastOrNull()
+        val change = trendStats.delta
+        if (shown != null && displayVal != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    val date = DateUtils.relativeOrDateLabel(shown.dateEpochDay, todayEpochDay)
+                    val dateLine = when {
+                        expandedScrub == null -> "最近记录 · $date"
+                        scrubDelta != null && abs(scrubDelta) >= 0.001 ->
+                            "$date · 较前次 ${FitnessAnalytics.formatDelta(scrubDelta, deltaUnit)}"
+                        else -> date
+                    }
+                    Text(
+                        text = dateLine,
+                        style = TabularNumberStyle.copy(fontSize = 12.sp, color = InkSlate)
+                    )
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        AnimatedMetricNumber(
+                            value = displayVal,
+                            formatter = FitnessAnalytics::formatMetricValue,
+                            style = TabularNumberStyle.copy(
+                                fontSize = 36.sp,
+                                lineHeight = 42.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-1.1).sp,
+                                color = InkCharcoal
+                            )
+                        )
+                        Text(
+                            text = activeMetric.unit,
+                            color = InkSlate,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(start = 5.dp, bottom = 5.dp)
+                        )
+                    }
+                }
+                if (change != null) {
+                    val flat = abs(change) < 0.001
+                    val improved = !flat && (change < 0) == activeMetric.lowerIsBetter
+                    val ink = if (improved) AppleGreen else InkSlate
+                    Column(horizontalAlignment = Alignment.End) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (improved) AppleGreenSoft else SoftLinen)
+                                .padding(horizontal = 11.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = if (flat) "持平" else FitnessAnalytics.formatDelta(change, deltaUnit),
+                                style = TabularNumberStyle.copy(
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ink
+                                )
+                            )
+                        }
+                        if (detail.percentChange != null && !flat) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            val pct = FitnessAnalytics.formatDelta(detail.percentChange, "%").replace(" %", "%")
+                            Text(
+                                text = "较起点 $pct",
+                                style = TabularNumberStyle.copy(fontSize = 11.sp, color = InkMist)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Pure expanded interactive chart with on-chart Mean, High/Low, all nodes & scrub tooltip
+        TrendLineChart(
+            points = trendStats.points,
+            unit = activeMetric.unit,
+            accentColor = accent,
+            chartHeight = 300.dp,
+            averageValue = detail.averageValue,
+            detailed = true,
+            onScrubChange = { expandedScrub = it }
         )
     }
 }

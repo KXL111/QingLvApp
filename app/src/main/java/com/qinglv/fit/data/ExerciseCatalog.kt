@@ -1,26 +1,28 @@
 package com.qinglv.fit.data
 
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.ExerciseGuide
 import com.qinglv.fit.data.model.MetricPreset
 import com.qinglv.fit.data.model.SplitDay
+import com.qinglv.fit.data.model.SplitPreset
 
 object ExerciseCatalog {
 
     val metricPresets: List<MetricPreset> = listOf(
-        MetricPreset(name = "腰围", unit = "cm", colorHex = 0xFFD47A2A, lowerIsBetter = true),
-        MetricPreset(name = "臀围", unit = "cm", colorHex = 0xFF7B679A, lowerIsBetter = true),
-        MetricPreset(name = "胸围", unit = "cm", colorHex = 0xFF2B8A7E, lowerIsBetter = false),
-        MetricPreset(name = "骨骼肌", unit = "kg", colorHex = 0xFF2B935B, lowerIsBetter = false),
-        MetricPreset(name = "静息心率", unit = "bpm", colorHex = 0xFFD63B4C, lowerIsBetter = true)
+        MetricPreset(name = "腰围", unit = "cm", colorHex = 0xFFA3450B, lowerIsBetter = true),
+        MetricPreset(name = "臀围", unit = "cm", colorHex = 0xFF7040B9, lowerIsBetter = true),
+        MetricPreset(name = "胸围", unit = "cm", colorHex = 0xFF005D54, lowerIsBetter = false),
+        MetricPreset(name = "骨骼肌", unit = "kg", colorHex = 0xFF006D59, lowerIsBetter = false),
+        MetricPreset(name = "静息心率", unit = "bpm", colorHex = 0xFFB52E50, lowerIsBetter = true)
     )
 
     val metricColorPalette: List<Long> = listOf(
-        0xFF2D6CDF, // Mineral Blue
-        0xFF6C5CE7, // Slate Violet
-        0xFF2B935B, // Botanical Green
-        0xFFD47A2A, // Burnished Amber
-        0xFFD63B4C, // Editorial Crimson
-        0xFF2B8A7E  // Deep Teal
+        0xFF165CB9, // Mineral Blue
+        0xFF7040B9, // Slate Violet
+        0xFF006D59, // Botanical Green
+        0xFFA3450B, // Burnished Amber
+        0xFFB52E50, // Editorial Crimson
+        0xFF005D54  // Deep Teal
     )
 
     private val defaults: List<ExerciseGuide> = listOf(
@@ -28,6 +30,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "dumbbell-floor-press",
             splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.CHEST,
             nameZh = "地板哑铃卧推",
             nameEn = "Dumbbell Floor Press",
             targetMuscle = "胸大肌",
@@ -48,6 +51,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "db-svend-press",
             splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.CHEST,
             nameZh = "站姿哑铃夹胸推",
             nameEn = "Dumbbell Svend Press",
             targetMuscle = "胸肌中缝",
@@ -68,6 +72,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "one-arm-dumbbell-shoulder-press",
             splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.SHOULDERS,
             nameZh = "站姿单臂哑铃推举",
             nameEn = "One-Arm Shoulder Press",
             targetMuscle = "三角肌前中束",
@@ -88,6 +93,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "lateral-raise",
             splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.SHOULDERS,
             nameZh = "站姿哑铃侧平举",
             nameEn = "Dumbbell Lateral Raise",
             targetMuscle = "三角肌中束",
@@ -108,6 +114,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "dumbbell-tricep-extension",
             splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.TRICEPS,
             nameZh = "站姿颈后哑铃臂屈伸",
             nameEn = "Overhead Tricep Extension",
             targetMuscle = "肱三头肌",
@@ -130,6 +137,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "bent-over-db-row",
             splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BACK,
             nameZh = "俯身双臂哑铃划船",
             nameEn = "Bent-Over Dumbbell Row",
             targetMuscle = "背阔肌 / 中背",
@@ -150,6 +158,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "dumbbell-reverse-fly",
             splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BACK,
             nameZh = "俯身哑铃反向飞鸟",
             nameEn = "Dumbbell Reverse Fly",
             targetMuscle = "三角肌后束",
@@ -170,6 +179,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "db-shrug",
             splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BACK,
             nameZh = "站姿哑铃耸肩",
             nameEn = "Dumbbell Shrug",
             targetMuscle = "上斜方肌",
@@ -190,6 +200,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "bicep-curl",
             splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BICEPS,
             nameZh = "站姿哑铃弯举",
             nameEn = "Dumbbell Bicep Curl",
             targetMuscle = "肱二头肌",
@@ -210,6 +221,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "hammer-curl",
             splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BICEPS,
             nameZh = "站姿哑铃锤式弯举",
             nameEn = "Dumbbell Hammer Curl",
             targetMuscle = "肱肌 / 前臂",
@@ -232,6 +244,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "db-goblet-squat",
             splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
             nameZh = "哑铃高脚杯深蹲",
             nameEn = "Dumbbell Goblet Squat",
             targetMuscle = "股四头肌 / 臀部",
@@ -252,6 +265,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "dumbbell-romanian-deadlift",
             splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
             nameZh = "哑铃罗马尼亚硬拉",
             nameEn = "Romanian Deadlift",
             targetMuscle = "腘绳肌 / 臀大肌",
@@ -272,6 +286,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "db-lunge",
             splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
             nameZh = "哑铃箭步蹲",
             nameEn = "Dumbbell Lunge",
             targetMuscle = "臀腿单侧",
@@ -292,6 +307,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "db-sumo-squat",
             splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
             nameZh = "哑铃相扑深蹲",
             nameEn = "Dumbbell Sumo Squat",
             targetMuscle = "内收肌 / 臀大肌",
@@ -312,6 +328,7 @@ object ExerciseCatalog {
         ExerciseGuide(
             id = "dumbbell-calf-raise",
             splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
             nameZh = "站姿哑铃提踵",
             nameEn = "Dumbbell Calf Raise",
             targetMuscle = "小腿肌群",
@@ -331,21 +348,321 @@ object ExerciseCatalog {
         )
     )
 
-    val exercises = defaults + homeAlternatives.values
+    private val extras: List<ExerciseGuide> = listOf(
+        // ==================== 推日扩展（+3） ====================
+        ExerciseGuide(
+            id = "diamond-push-up",
+            splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.TRICEPS,
+            nameZh = "钻石俯卧撑",
+            nameEn = "Diamond Push-Up",
+            targetMuscle = "肱三头肌 / 内侧胸肌",
+            postureTag = "自重俯撑",
+            quickTip = "双手拇指与食指轻扣成菱形置于胸下，手肘贴紧躯干慢下快起。",
+            steps = listOf(
+                "俯卧撑高平板姿势撑地，双手在胸骨正下方靠近，拇指与食指相触呈菱形。",
+                "双脚并拢或略宽保持稳定，收紧腹部与臀部使身体呈一条直线。",
+                "吸气缓慢屈肘下放，手肘贴近身体两侧向后收，直到胸口接近手背。",
+                "呼气发力推起至双臂接近伸直，顶端感受三头肌与胸肌内侧收缩。"
+            ),
+            breathing = "缓慢屈肘下放时吸气，推起回到高位时呼气。",
+            cautions = "若腕关节压力大，可将双手略微打开或垫在俯卧撑支架上。",
+            primaryMuscles = listOf("triceps", "chest"),
+            secondaryMuscles = listOf("deltoids", "abs"),
+            preferBackView = false,
+            bodyweight = true
+        ),
+        ExerciseGuide(
+            id = "dumbbell-floor-fly",
+            splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.CHEST,
+            nameZh = "地板哑铃飞鸟",
+            nameEn = "Dumbbell Floor Fly",
+            targetMuscle = "胸大肌",
+            postureTag = "地面仰卧",
+            quickTip = "手肘保持微屈角度固定，大臂轻触地面即停，专注胸肌向内合拢。",
+            steps = listOf(
+                "仰卧在瑜伽垫上，双膝屈曲双脚踩实，双手对握哑铃举于胸前上方。",
+                "沉肩收紧肩胛骨，手肘微屈并锁定角度。",
+                "吸气沿宽弧线缓慢向两侧打开双臂，直到上臂后侧轻触地面。",
+                "呼气用胸肌内收的力道将哑铃画弧带回胸前正上方。"
+            ),
+            breathing = "双臂向两侧打开时吸气，合拢回胸前时呼气。",
+            cautions = "勿使用过重哑铃导致手肘伸直或过度牵拉肩前囊。",
+            primaryMuscles = listOf("chest"),
+            secondaryMuscles = listOf("deltoids"),
+            preferBackView = false
+        ),
+        ExerciseGuide(
+            id = "arnold-press",
+            splitDay = SplitDay.PUSH,
+            bodyPart = BodyPart.SHOULDERS,
+            nameZh = "站姿阿诺德推举",
+            nameEn = "Standing Arnold Press",
+            targetMuscle = "三角肌前中束",
+            postureTag = "站姿",
+            quickTip = "从掌心朝内旋转推举至掌心朝前，一次行程同时刺激肩前与中束。",
+            steps = listOf(
+                "双脚与肩同宽站稳，核心与臀部收紧，双手持哑铃置于下巴前，掌心朝向自己。",
+                "呼气向两侧展开双肘并顺势旋转手腕，将哑铃垂直向上推举。",
+                "接近最高点时掌心完全朝前，大臂靠近耳侧但不要猛锁肘关节。",
+                "吸气沿着原轨迹边旋转回掌心朝内边缓慢下放至胸肩前。"
+            ),
+            breathing = "旋转向上推起时呼气，控制下放转回时吸气。",
+            cautions = "相比普通推举宜选用稍轻重量，全程避免塌腰后仰借力。",
+            primaryMuscles = listOf("deltoids"),
+            secondaryMuscles = listOf("triceps", "trapezius"),
+            preferBackView = false
+        ),
 
-    fun pairs(day: SplitDay) = defaults.filter { it.splitDay == day }.map { base ->
-        base to homeAlternatives.getValue(base.id)
+        // ==================== 拉日扩展（+3） ====================
+        ExerciseGuide(
+            id = "one-arm-dumbbell-row",
+            splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BACK,
+            nameZh = "单臂俯身哑铃划船",
+            nameEn = "One-Arm Dumbbell Row",
+            targetMuscle = "背阔肌 / 中背",
+            postureTag = "单侧俯身",
+            quickTip = "非发力手轻扶前腿稳定躯干，把哑铃拉向同侧髋部而非肩膀。",
+            steps = listOf(
+                "双脚前后弓步站稳，上身前倾约 45° 保持背部平直，非发力手撑在前大腿上。",
+                "另一只手持哑铃自然垂直下垂，肩胛骨放松微向下延展。",
+                "背部发力带动肘部贴近身体向髋部后上方拉起，顶端停顿 1 秒。",
+                "缓慢有控制地放回垂直位，完成目标次数后换另一侧练习。"
+            ),
+            breathing = "拉起哑铃时呼气，缓慢下放还原时吸气。",
+            cautions = "避免大幅旋转躯干借力，也不要低头弓背。",
+            primaryMuscles = listOf("upper-back"),
+            secondaryMuscles = listOf("biceps", "deltoids", "lower-back"),
+            preferBackView = true
+        ),
+        ExerciseGuide(
+            id = "superman-hold",
+            splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BACK,
+            nameZh = "俯卧超人挺身",
+            nameEn = "Superman Hold",
+            targetMuscle = "竖脊肌 / 臀部",
+            postureTag = "自重俯卧",
+            quickTip = "轻抬胸口与双腿离地即可，保持颈部中立目视地面不仰头。",
+            steps = listOf(
+                "俯卧在瑜伽垫上，双臂向前伸直贴近耳侧，双腿自然并拢伸直。",
+                "颈部保持中立位置，视线轻落于垫面正下方。",
+                "呼气同时收缩下背与臀部，将胸口、双臂及双腿轻柔抬离地面。",
+                "顶端保持稳定 1–2 秒，吸气缓慢放回垫面放松。"
+            ),
+            breathing = "抬起发力时呼气，缓慢放回地面时吸气。",
+            cautions = "不要追求过大反弓幅度，腰部有刺痛感时立即减小抬起高度。",
+            primaryMuscles = listOf("lower-back", "gluteal"),
+            secondaryMuscles = listOf("upper-back", "hamstring"),
+            preferBackView = true,
+            bodyweight = true
+        ),
+        ExerciseGuide(
+            id = "concentration-curl",
+            splitDay = SplitDay.PULL,
+            bodyPart = BodyPart.BICEPS,
+            nameZh = "坐姿哑铃集中弯举",
+            nameEn = "Concentration Curl",
+            targetMuscle = "肱二头肌",
+            postureTag = "坐姿单侧",
+            quickTip = "肘后侧抵稳大腿内侧减少借力，顶峰刻意挤压二头肌肌峰 1 秒。",
+            steps = listOf(
+                "坐在平凳或稳固座椅边缘，双脚宽开踩稳地面，身体微微前倾。",
+                "非发力手轻撑在对侧膝上稳定躯干，发力手肘后侧抵住同侧大腿内侧，手持哑铃垂直下垂。",
+                "保持上臂固定不动，呼气屈肘将哑铃向上弯举至肩前高度。",
+                "顶峰收缩 1 秒后缓慢下放至手臂接近伸直，完成一侧再换边。"
+            ),
+            breathing = "向上弯举时呼气，缓慢下放时吸气。",
+            cautions = "切忌晃动肩膀或借助躯干后仰的惯性甩起重量。",
+            primaryMuscles = listOf("biceps"),
+            secondaryMuscles = listOf("forearm"),
+            preferBackView = false
+        ),
+
+        // ==================== 腿日扩展（+3） ====================
+        ExerciseGuide(
+            id = "bulgarian-split-squat",
+            splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
+            nameZh = "后脚抬高分腿蹲",
+            nameEn = "Bulgarian Split Squat",
+            targetMuscle = "股四头肌 / 臀大肌",
+            postureTag = "单侧站姿",
+            quickTip = "后脚仅轻搭于矮凳或沙发沿平衡，重心稳稳落在前脚全掌。",
+            steps = listOf(
+                "背对矮凳或稳固台阶站立，将一侧脚背轻搭在后方支撑面上，双手持哑铃垂于体侧。",
+                "前脚向前调整至合适步距，收紧核心保持上身挺拔或微前倾。",
+                "吸气屈膝垂直向下蹲，直至前大腿接近平行地面、后膝轻近地面。",
+                "前脚全掌发力蹬地站起还原，单侧完成后再切换另一条腿。"
+            ),
+            breathing = "下蹲过程吸气，蹬地站起时呼气。",
+            cautions = "避免前脚离凳太近导致脚跟抬起或膝盖过度前冲。",
+            primaryMuscles = listOf("quadriceps", "gluteal"),
+            secondaryMuscles = listOf("hamstring"),
+            preferBackView = false
+        ),
+        ExerciseGuide(
+            id = "reverse-lunge",
+            splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
+            nameZh = "哑铃后撤箭步蹲",
+            nameEn = "Dumbbell Reverse Lunge",
+            targetMuscle = "臀部 / 股四头肌",
+            postureTag = "站姿",
+            quickTip = "向后迈步对膝关节更友好，更容易找到臀部与前脚跟的发力感。",
+            steps = listOf(
+                "自然挺直站立，双手各持哑铃垂于身体两侧，双脚与髋同宽。",
+                "吸气将一脚向后稳稳迈出，前脚保持全掌贴地并垂直向下沉胯。",
+                "下蹲至双膝均接近 90°，前小腿近似垂直，后膝轻近地面。",
+                "前脚脚跟发力推动身体向前上方站起并收回后脚，交替完成。"
+            ),
+            breathing = "向后撤步下蹲时吸气，前腿发力站回时呼气。",
+            cautions = "两脚横向保持约髋宽轨道，避免前后踩在一条直线上晃动。",
+            primaryMuscles = listOf("gluteal", "quadriceps"),
+            secondaryMuscles = listOf("hamstring"),
+            preferBackView = false
+        ),
+        ExerciseGuide(
+            id = "wall-sit",
+            splitDay = SplitDay.LEGS,
+            bodyPart = BodyPart.LEGS,
+            nameZh = "靠墙静蹲",
+            nameEn = "Wall Sit",
+            targetMuscle = "股四头肌",
+            postureTag = "自重靠墙",
+            quickTip = "背部与后腰贴稳墙面，膝盖正对脚尖不内扣，以稳定秒数循序渐进。",
+            steps = listOf(
+                "背对平整墙面站立，双脚与肩同宽并向前迈出约一小腿长度。",
+                "整个背部与臀部贴紧墙面，缓慢向下滑动至大腿与地面平行。",
+                "调整脚的位置使小腿基本垂直地面、膝关节呈约 90° 角。",
+                "双手轻放于身侧或轻搭大腿上，保持均匀呼吸稳定坚持。"
+            ),
+            breathing = "全程保持平稳深呼吸，切勿憋气。",
+            cautions = "不要用手按压大腿借力；若膝盖前侧不适可略微抬高蹲位。",
+            primaryMuscles = listOf("quadriceps"),
+            secondaryMuscles = listOf("gluteal", "calves"),
+            preferBackView = false,
+            bodyweight = true,
+            countSeconds = true
+        )
+    )
+
+    val exercises = defaults + homeAlternatives.values + extras
+
+    val defaultSplitPlan: Map<SplitDay, Set<BodyPart>> = mapOf(
+        SplitDay.PUSH to setOf(BodyPart.CHEST, BodyPart.SHOULDERS, BodyPart.TRICEPS),
+        SplitDay.PULL to setOf(BodyPart.BACK, BodyPart.BICEPS),
+        SplitDay.LEGS to setOf(BodyPart.LEGS)
+    )
+
+    val splitPresets: List<SplitPreset> = listOf(
+        SplitPreset("ppl", "推拉腿", defaultSplitPlan),
+        SplitPreset(
+            "arnold",
+            "胸背·肩臂·腿",
+            mapOf(
+                SplitDay.PUSH to setOf(BodyPart.CHEST, BodyPart.BACK),
+                SplitDay.PULL to setOf(BodyPart.SHOULDERS, BodyPart.BICEPS, BodyPart.TRICEPS),
+                SplitDay.LEGS to setOf(BodyPart.LEGS)
+            )
+        ),
+        SplitPreset(
+            "classic",
+            "胸三·背二·腿肩",
+            mapOf(
+                SplitDay.PUSH to setOf(BodyPart.CHEST, BodyPart.TRICEPS),
+                SplitDay.PULL to setOf(BodyPart.BACK, BodyPart.BICEPS),
+                SplitDay.LEGS to setOf(BodyPart.LEGS, BodyPart.SHOULDERS)
+            )
+        )
+    )
+
+    fun isValidSplitPlan(plan: Map<SplitDay, Set<BodyPart>>): Boolean {
+        if (SplitDay.entries.any { plan[it].isNullOrEmpty() }) return false
+        val allAssigned = SplitDay.entries.flatMap { plan[it].orEmpty() }
+        return allAssigned.size == BodyPart.entries.size && allAssigned.toSet() == BodyPart.entries.toSet()
     }
 
-    // 既有完成记录优先于偏好，换动作不重写今天已做过的训练。
-    fun exercisesFor(day: SplitDay, choices: Set<String> = emptySet(),
-                     completed: Set<String> = emptySet()): List<ExerciseGuide> =
-        pairs(day).map { (base, alternative) ->
-            when {
-                base.id in completed -> base
-                alternative.id in completed -> alternative
-                alternative.id in choices -> alternative
-                else -> base
+    fun isDefaultSplitPlan(plan: Map<SplitDay, Set<BodyPart>>): Boolean =
+        SplitDay.entries.all { plan[it] == defaultSplitPlan[it] }
+
+    fun partsFor(
+        day: SplitDay,
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): List<BodyPart> {
+        val assigned = splitPlan[day] ?: defaultSplitPlan.getValue(day)
+        return BodyPart.entries.filter { it in assigned }
+    }
+
+    fun exerciseCountForPart(part: BodyPart): Int =
+        defaults.count { it.bodyPart == part } + extras.count { it.bodyPart == part }
+
+    fun dayTitle(
+        day: SplitDay,
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): String = if (isDefaultSplitPlan(splitPlan)) {
+        day.shortTitle
+    } else {
+        when (day) {
+            SplitDay.PUSH -> "分化一"
+            SplitDay.PULL -> "分化二"
+            SplitDay.LEGS -> "分化三"
+        }
+    }
+
+    fun daySubtitle(
+        day: SplitDay,
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): String = if (isDefaultSplitPlan(splitPlan)) {
+        when (day) {
+            SplitDay.PUSH -> "胸肩三头"
+            SplitDay.PULL -> "背二头"
+            SplitDay.LEGS -> "臀腿"
+        }
+    } else {
+        partsFor(day, splitPlan).joinToString("·") { it.label }
+    }
+
+    fun bannerTitle(
+        day: SplitDay,
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): String = if (isDefaultSplitPlan(splitPlan)) {
+        "${day.shortTitle}训练"
+    } else {
+        "${dayTitle(day, splitPlan)} · ${daySubtitle(day, splitPlan)}"
+    }
+
+    fun pairs(
+        day: SplitDay,
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): List<Pair<ExerciseGuide, ExerciseGuide>> =
+        partsFor(day, splitPlan).flatMap { part ->
+            defaults.filter { it.bodyPart == part }.map { base ->
+                base to homeAlternatives.getValue(base.id)
             }
+        }
+
+    // 既有完成记录优先于偏好，换动作不重写今天已做过的训练。
+    fun exercisesFor(
+        day: SplitDay,
+        choices: Set<String> = emptySet(),
+        completed: Set<String> = emptySet(),
+        splitPlan: Map<SplitDay, Set<BodyPart>> = defaultSplitPlan
+    ): List<ExerciseGuide> =
+        partsFor(day, splitPlan).flatMap { part ->
+            val partPairs = defaults
+                .filter { it.bodyPart == part }
+                .map { base -> base to homeAlternatives.getValue(base.id) }
+            val resolved = partPairs.map { (base, alternative) ->
+                when {
+                    base.id in completed -> base
+                    alternative.id in completed -> alternative
+                    alternative.id in choices -> alternative
+                    else -> base
+                }
+            }
+            resolved + extras.filter { it.bodyPart == part }
         }
 }

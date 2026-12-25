@@ -26,8 +26,12 @@ import com.qinglv.fit.domain.FitnessAnalytics
 import com.qinglv.fit.ui.components.DateUtils
 import com.qinglv.fit.ui.theme.*
 
-private fun ExerciseLoad.summary(guide: ExerciseGuide): String {
-    val unit = if (guide.countSteps) "步" else "次"
+internal fun ExerciseLoad.summary(guide: ExerciseGuide): String {
+    val unit = when {
+        guide.countSeconds -> "秒"
+        guide.countSteps -> "步"
+        else -> "次"
+    }
     val weight = if (guide.bodyweight) "" else " · ${FitnessAnalytics.formatMetricValue(kgPerDumbbell)} kg/只"
     return "${sets}组 × $reps$unit$weight"
 }
@@ -35,6 +39,7 @@ private fun ExerciseLoad.summary(guide: ExerciseGuide): String {
 @Composable
 internal fun LoadLink(guide: ExerciseGuide, load: ExerciseLoad?, onEdit: () -> Unit) {
     val prompt = when {
+        guide.countSeconds -> "＋ 设置组数与秒数"
         guide.bodyweight -> "＋ 设置组次"
         guide.countSteps -> "＋ 设置步数与重量"
         else -> "＋ 设置组次与重量"
@@ -50,7 +55,7 @@ internal fun LoadDialog(
     completed: Boolean, today: Long, onDismiss: () -> Unit, onSave: (ExerciseLoad) -> Unit
 ) {
     var sets by rememberSaveable(guide.id) { mutableStateOf((load?.sets ?: 4).toString()) }
-    var reps by rememberSaveable(guide.id) { mutableStateOf((load?.reps ?: 10).toString()) }
+    var reps by rememberSaveable(guide.id) { mutableStateOf((load?.reps ?: if (guide.countSeconds) 45 else 10).toString()) }
     var weight by rememberSaveable(guide.id) {
         mutableStateOf(load?.kgPerDumbbell?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }.orEmpty())
     }
@@ -62,7 +67,15 @@ internal fun LoadDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(if (completed) "保存会更新今日完成记录，下次自动沿用。" else "完成动作时记入当天，下次自动沿用。", color = InkSlate)
                 LoadStepper("组数", sets, LoadStep.SETS) { sets = it }
-                LoadStepper(if (guide.countSteps) "每组步数" else "每组次数", reps, LoadStep.REPS) { reps = it }
+                LoadStepper(
+                    when {
+                        guide.countSeconds -> "每组秒数"
+                        guide.countSteps -> "每组步数"
+                        else -> "每组次数"
+                    },
+                    reps,
+                    LoadStep.REPS
+                ) { reps = it }
                 if (!guide.bodyweight) {
                     LoadStepper("单只重量（kg）", weight, LoadStep.WEIGHT) { weight = it }
                 }

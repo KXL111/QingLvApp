@@ -17,14 +17,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import com.qinglv.fit.data.ExerciseCatalog
 import com.qinglv.fit.data.homeAlternatives
+import com.qinglv.fit.ui.theme.AppleFillSoft
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 
 // 与原有灰阶示范图统一，仅在绘制时映射亮度，保留原始 WebP。
-private val flatImages = homeAlternatives.values.flatMap { listOf(it.startAsset, it.peakAsset) }.toSet()
+private val repDbExtraIds = setOf(
+    "concentration-curl",
+    "bulgarian-split-squat",
+    "reverse-lunge",
+    "wall-sit"
+)
+private val flatImages = (homeAlternatives.values + ExerciseCatalog.exercises.filter { it.id in repDbExtraIds })
+    .flatMap { listOf(it.startAsset, it.peakAsset) }
+    .toSet()
 private val illustrationFilter = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
     0.31f, 0.65f, 0.16f, 0f, 0f,
     0.31f, 0.65f, 0.16f, 0f, 0f,
@@ -33,7 +43,7 @@ private val illustrationFilter = ColorFilter.colorMatrix(ColorMatrix(floatArrayO
 )))
 
 private object ExerciseBitmapCache {
-    private val cache = LruCache<String, ImageBitmap>(40)
+    private val cache = LruCache<String, ImageBitmap>(80)
 
     fun cached(path: String) = cache.get(path)
 
@@ -59,7 +69,7 @@ fun AssetExerciseImage(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    fallbackColor: Color = Color(0xFFE4F2FB)
+    fallbackColor: Color = AppleFillSoft
 ) {
     val context = LocalContext.current
     val cached = remember(assetPath) { ExerciseBitmapCache.cached(assetPath) }

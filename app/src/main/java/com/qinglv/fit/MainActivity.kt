@@ -142,6 +142,7 @@ fun QingLvAppRoot(viewModel: MainViewModel = viewModel()) {
                     onToggleExercise = viewModel::toggleExercise,
                     onSaveLoad = viewModel::saveLoad,
                     onChooseExercises = viewModel::chooseExercises,
+                    onSaveSplitPlan = viewModel::saveSplitPlan,
                     onCompleteSplitCheckIn = viewModel::completeSplitCheckIn,
                     onAddTreadmillSession = viewModel::addTreadmillSession,
                     onDeleteTreadmillSession = viewModel::deleteTreadmillSession

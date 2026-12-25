@@ -1,5 +1,6 @@
 package com.qinglv.fit.data
 
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.ExerciseGuide
 import com.qinglv.fit.data.model.SplitDay
 
@@ -7,7 +8,7 @@ import com.qinglv.fit.data.model.SplitDay
 internal val homeAlternatives = mapOf(
     // openGym 0662
     "dumbbell-floor-press" to ExerciseGuide(
-        id = "push-up", splitDay = SplitDay.PUSH,
+        id = "push-up", splitDay = SplitDay.PUSH, bodyPart = BodyPart.CHEST,
         nameZh = "标准俯卧撑", nameEn = "push up",
         targetMuscle = "胸大肌", postureTag = "徒手",
         quickTip = "弯肘让胸部下降，肘部斜向后。",
@@ -19,7 +20,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 1182
     "db-svend-press" to ExerciseGuide(
-        id = "knee-push-ups", splitDay = SplitDay.PUSH,
+        id = "knee-push-ups", splitDay = SplitDay.PUSH, bodyPart = BodyPart.CHEST,
         nameZh = "跪姿俯卧撑", nameEn = "knee push ups",
         targetMuscle = "胸大肌", postureTag = "徒手",
         quickTip = "肩、髋、膝保持一线，缓慢屈肘下放。",
@@ -31,7 +32,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 0310
     "one-arm-dumbbell-shoulder-press" to ExerciseGuide(
-        id = "dumbbell-front-raise", splitDay = SplitDay.PUSH,
+        id = "dumbbell-front-raise", splitDay = SplitDay.PUSH, bodyPart = BodyPart.SHOULDERS,
         nameZh = "哑铃前平举", nameEn = "dumbbell front raise",
         targetMuscle = "三角肌前束", postureTag = "双哑铃",
         quickTip = "沿身体前方抬起哑铃至肩高以内。",
@@ -43,7 +44,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 4967
     "lateral-raise" to ExerciseGuide(
-        id = "bodyweight-lateral-raise", splitDay = SplitDay.PUSH,
+        id = "bodyweight-lateral-raise", splitDay = SplitDay.PUSH, bodyPart = BodyPart.SHOULDERS,
         nameZh = "徒手侧平举", nameEn = "bodyweight lateral raise",
         targetMuscle = "三角肌中束", postureTag = "徒手",
         quickTip = "肘部微弯，双臂向两侧抬至肩高以内。",
@@ -55,7 +56,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 0333
     "dumbbell-tricep-extension" to ExerciseGuide(
-        id = "tricep-kickback", splitDay = SplitDay.PUSH,
+        id = "tricep-kickback", splitDay = SplitDay.PUSH, bodyPart = BodyPart.TRICEPS,
         nameZh = "俯身哑铃臂屈伸", nameEn = "tricep kickback",
         targetMuscle = "肱三头肌", postureTag = "双哑铃",
         quickTip = "保持上臂不动，向后伸肘。",
@@ -67,7 +68,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 2980
     "bent-over-db-row" to ExerciseGuide(
-        id = "renegade-row", splitDay = SplitDay.PULL,
+        id = "renegade-row", splitDay = SplitDay.PULL, bodyPart = BodyPart.BACK,
         nameZh = "平板支撑哑铃划船", nameEn = "renegade row",
         targetMuscle = "背阔肌 / 中背", postureTag = "防滚哑铃",
         quickTip = "仅用不会滚动的平底哑铃，支撑不稳时换回俯身划船。",
@@ -79,7 +80,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 5665
     "dumbbell-reverse-fly" to ExerciseGuide(
-        id = "dumbbell-face-pull", splitDay = SplitDay.PULL,
+        id = "dumbbell-face-pull", splitDay = SplitDay.PULL, bodyPart = BodyPart.BACK,
         nameZh = "俯身哑铃高肘划船", nameEn = "dumbbell face pull",
         targetMuscle = "三角肌后束 / 上背", postureTag = "双哑铃",
         quickTip = "屈肘向两侧提起，哑铃靠近上胸两侧。",
@@ -91,7 +92,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 2917
     "db-shrug" to ExerciseGuide(
-        id = "dumbbell-farmers-walk", splitDay = SplitDay.PULL,
+        id = "dumbbell-farmers-walk", splitDay = SplitDay.PULL, bodyPart = BodyPart.BACK,
         nameZh = "哑铃农夫行走", nameEn = "dumbbell farmers walk",
         targetMuscle = "上斜方肌 / 握力", postureTag = "双哑铃",
         quickTip = "挺直身体，肩膀保持平稳，在空地上小步行走。",
@@ -103,7 +104,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 0439
     "bicep-curl" to ExerciseGuide(
-        id = "zottman-curl", splitDay = SplitDay.PULL,
+        id = "zottman-curl", splitDay = SplitDay.PULL, bodyPart = BodyPart.BICEPS,
         nameZh = "哑铃佐特曼弯举", nameEn = "zottman curl",
         targetMuscle = "肱二头肌 / 前臂", postureTag = "双哑铃",
         quickTip = "掌心向上弯举，在上方缓慢转成掌心向下。",
@@ -115,7 +116,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 0298
     "hammer-curl" to ExerciseGuide(
-        id = "cross-body-hammer-curl", splitDay = SplitDay.PULL,
+        id = "cross-body-hammer-curl", splitDay = SplitDay.PULL, bodyPart = BodyPart.BICEPS,
         nameZh = "交叉锤式弯举", nameEn = "cross body hammer curl",
         targetMuscle = "肱肌 / 前臂", postureTag = "双哑铃",
         quickTip = "拇指朝上，一手向对侧胸前弯举。",
@@ -127,7 +128,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 0413
     "db-goblet-squat" to ExerciseGuide(
-        id = "db-squat", splitDay = SplitDay.LEGS,
+        id = "db-squat", splitDay = SplitDay.LEGS, bodyPart = BodyPart.LEGS,
         nameZh = "双哑铃体侧深蹲", nameEn = "db squat",
         targetMuscle = "股四头肌 / 臀部", postureTag = "双哑铃",
         quickTip = "屈髋屈膝下蹲，膝盖朝脚尖方向移动。",
@@ -139,7 +140,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 2471
     "dumbbell-romanian-deadlift" to ExerciseGuide(
-        id = "glute-bridge", splitDay = SplitDay.LEGS,
+        id = "glute-bridge", splitDay = SplitDay.LEGS, bodyPart = BodyPart.LEGS,
         nameZh = "仰卧臀桥", nameEn = "glute bridge",
         targetMuscle = "臀大肌 / 腘绳肌", postureTag = "徒手",
         quickTip = "脚掌压地，抬髋至肩、髋、膝大致成线。",
@@ -151,7 +152,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 2960
     "db-lunge" to ExerciseGuide(
-        id = "dumbbell-split-squat", splitDay = SplitDay.LEGS,
+        id = "dumbbell-split-squat", splitDay = SplitDay.LEGS, bodyPart = BodyPart.LEGS,
         nameZh = "哑铃原地分腿蹲", nameEn = "dumbbell split squat",
         targetMuscle = "臀腿单侧", postureTag = "双哑铃",
         quickTip = "双脚位置固定，屈膝垂直下蹲。",
@@ -163,7 +164,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 2972
     "db-sumo-squat" to ExerciseGuide(
-        id = "side-lunge", splitDay = SplitDay.LEGS,
+        id = "side-lunge", splitDay = SplitDay.LEGS, bodyPart = BodyPart.LEGS,
         nameZh = "徒手侧弓步", nameEn = "side lunge",
         targetMuscle = "内收肌 / 臀部", postureTag = "徒手",
         quickTip = "髋向后坐，迈出侧屈膝，另一腿自然伸展。",
@@ -175,7 +176,7 @@ internal val homeAlternatives = mapOf(
     ),
     // openGym 3018
     "dumbbell-calf-raise" to ExerciseGuide(
-        id = "bodyweight-calf-raise", splitDay = SplitDay.LEGS,
+        id = "bodyweight-calf-raise", splitDay = SplitDay.LEGS, bodyPart = BodyPart.LEGS,
         nameZh = "徒手站姿提踵", nameEn = "bodyweight calf raise",
         targetMuscle = "小腿肌群", postureTag = "徒手",
         quickTip = "前脚掌压地，双脚跟平稳抬起。",

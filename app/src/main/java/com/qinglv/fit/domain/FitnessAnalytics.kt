@@ -25,6 +25,16 @@ data class MetricTrendStats(
     val maxValue: Double?
 )
 
+data class MetricDetailSummary(
+    val count: Int,
+    val averageValue: Double?,
+    val minPoint: TrendPoint?,
+    val maxPoint: TrendPoint?,
+    val amplitude: Double?,
+    val percentChange: Double?,
+    val weeklyRate: Double?
+)
+
 data class WeeklyCardioSummary(
     val totalDistanceKm: Double,
     val totalDurationMin: Int,
@@ -145,6 +155,43 @@ object FitnessAnalytics {
             delta = delta,
             minValue = minValue,
             maxValue = maxValue
+        )
+    }
+
+    fun calculateMetricDetail(points: List<TrendPoint>): MetricDetailSummary {
+        if (points.isEmpty()) {
+            return MetricDetailSummary(
+                count = 0,
+                averageValue = null,
+                minPoint = null,
+                maxPoint = null,
+                amplitude = null,
+                percentChange = null,
+                weeklyRate = null
+            )
+        }
+        val avg = points.map { it.value }.average()
+        val minPoint = points.minByOrNull { it.value }
+        val maxPoint = points.maxByOrNull { it.value }
+        val amplitude = if (minPoint != null && maxPoint != null) maxPoint.value - minPoint.value else null
+        val first = points.first()
+        val last = points.last()
+        val percentChange = if (points.size >= 2 && abs(first.value) > 0.0001) {
+            (last.value - first.value) / abs(first.value) * 100.0
+        } else null
+        val spanDays = last.dateEpochDay - first.dateEpochDay
+        val weeklyRate = if (points.size >= 2 && spanDays >= 3L) {
+            (last.value - first.value) * 7.0 / spanDays
+        } else null
+
+        return MetricDetailSummary(
+            count = points.size,
+            averageValue = avg,
+            minPoint = minPoint,
+            maxPoint = maxPoint,
+            amplitude = amplitude,
+            percentChange = percentChange,
+            weeklyRate = weeklyRate
         )
     }
 

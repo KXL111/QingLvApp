@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import com.qinglv.fit.ui.theme.ApplePink
+import com.qinglv.fit.ui.theme.EditorialCrimson
 import org.json.JSONObject
 
 private data class MuscleViewData(
@@ -94,11 +95,11 @@ private val INERT_PARTS = setOf(
 )
 
 private val PrimaryMusclePinkRed = ApplePink
-private val SecondaryMuscleSoft = Color(0xFFFF9BB0)
-private val InactiveMuscleGray = Color(0xFFDCDCE3)
-private val InertBodyGray = Color(0xFFECECF1)
-private val HairColor = Color(0xFF3A3A3C)
-private val AnatomyOutline = Color(0xFF98989F)
+private val SecondaryMuscleSoft = Color(0xFFE78EA4)
+private val InactiveMuscleGray = Color(0xFFDCE4E3)
+private val InertBodyGray = Color(0xFFEDF2F1)
+private val HairColor = Color(0xFF283B3F)
+private val AnatomyOutline = Color(0xFF8C9B9D)
 
 @Composable
 fun FlippingMuscleDiagram(
@@ -166,7 +167,7 @@ fun AnatomicalMuscleDiagram(
                     else -> InactiveMuscleGray
                 }
                 val outlineColor = when {
-                    partName in primaryMuscles && partName !in INERT_PARTS -> Color(0xFFD61942)
+                    partName in primaryMuscles && partName !in INERT_PARTS -> EditorialCrimson
                     partName == "hair" -> HairColor
                     else -> AnatomyOutline
                 }

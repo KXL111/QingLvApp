@@ -7,9 +7,12 @@ import com.qinglv.fit.data.model.TrainingEntry
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.qinglv.fit.data.ExerciseCatalog
 import com.qinglv.fit.data.model.BodyMetric
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.BodyRecord
 import com.qinglv.fit.data.model.CheckInRecord
+import com.qinglv.fit.data.model.SplitDay
 import com.qinglv.fit.data.model.TreadmillSession
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -84,17 +87,57 @@ class QingLvDbHelper(context: Context) :
 
         createTrainingStorage(db)
         createChoices(db)
+        createSplitPlan(db)
         seedBuiltInMetrics(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 6) createSplitPlan(db)
         if (oldVersion < 5) createChoices(db)
         if (oldVersion < 4) createTrainingStorage(db)
         if (oldVersion < 3) {
-            val wCv = ContentValues().apply { put("color_hex", 0xFF2D6CDFL) }
-            val fCv = ContentValues().apply { put("color_hex", 0xFF6C5CE7L) }
+            val wCv = ContentValues().apply { put("color_hex", 0xFF165CB9L) }
+            val fCv = ContentValues().apply { put("color_hex", 0xFF7040B9L) }
             db.update("body_metrics", wCv, "id = ?", arrayOf(METRIC_WEIGHT))
             db.update("body_metrics", fCv, "id = ?", arrayOf(METRIC_BODY_FAT))
+        }
+    }
+
+    private fun createSplitPlan(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS split_plan (part_id TEXT PRIMARY KEY, split_id TEXT NOT NULL)")
+    }
+
+    fun splitPlan(): Map<SplitDay, Set<BodyPart>> {
+        val grouped = mutableMapOf<SplitDay, MutableSet<BodyPart>>()
+        readableDatabase.rawQuery("SELECT part_id, split_id FROM split_plan", null).use { c ->
+            while (c.moveToNext()) {
+                val partId = c.getString(0)
+                val splitId = c.getString(1)
+                val part = BodyPart.entries.firstOrNull { it.id == partId } ?: continue
+                val day = SplitDay.entries.firstOrNull { it.id == splitId } ?: continue
+                grouped.getOrPut(day) { mutableSetOf() }.add(part)
+            }
+        }
+        if (grouped.isEmpty()) return ExerciseCatalog.defaultSplitPlan
+        val plan = SplitDay.entries.associateWith { grouped[it].orEmpty().toSet() }
+        return if (ExerciseCatalog.isValidSplitPlan(plan)) plan else ExerciseCatalog.defaultSplitPlan
+    }
+
+    @Synchronized
+    fun saveSplitPlan(plan: Map<SplitDay, Set<BodyPart>>) {
+        writableDatabase.transaction {
+            delete("split_plan", null, null)
+            if (!ExerciseCatalog.isDefaultSplitPlan(plan)) {
+                SplitDay.entries.forEach { day ->
+                    plan[day].orEmpty().forEach { part ->
+                        val cv = ContentValues().apply {
+                            put("part_id", part.id)
+                            put("split_id", day.id)
+                        }
+                        insertWithOnConflict("split_plan", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+                    }
+                }
+            }
         }
     }
 
@@ -166,7 +209,7 @@ class QingLvDbHelper(context: Context) :
             put("id", METRIC_WEIGHT)
             put("name", "体重")
             put("unit", "kg")
-            put("color_hex", 0xFF2D6CDFL)
+            put("color_hex", 0xFF165CB9L)
             put("lower_is_better", 1)
             put("is_built_in", 1)
             put("sort_order", 0)
@@ -175,7 +218,7 @@ class QingLvDbHelper(context: Context) :
             put("id", METRIC_BODY_FAT)
             put("name", "体脂率")
             put("unit", "%")
-            put("color_hex", 0xFF6C5CE7L)
+            put("color_hex", 0xFF7040B9L)
             put("lower_is_better", 1)
             put("is_built_in", 1)
             put("sort_order", 1)
@@ -541,6 +584,7 @@ class QingLvDbHelper(context: Context) :
             db.delete("exercise_completions", null, null)
             db.delete("exercise_plans", null, null)
             db.delete("exercise_choices", null, null)
+            db.delete("split_plan", null, null)
             db.delete("body_metrics", "is_built_in = 0", null)
             seedBuiltInMetrics(db)
             db.setTransactionSuccessful()
@@ -551,7 +595,7 @@ class QingLvDbHelper(context: Context) :
 
     companion object {
         private const val DB_NAME = "qinglv_fit.db"
-        private const val DB_VERSION = 5
+        private const val DB_VERSION = 6
 
         const val METRIC_WEIGHT = "weight"
         const val METRIC_BODY_FAT = "body_fat"

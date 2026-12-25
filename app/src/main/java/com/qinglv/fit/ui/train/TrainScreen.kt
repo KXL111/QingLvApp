@@ -1,5 +1,6 @@
 package com.qinglv.fit.ui.train
 
+import com.qinglv.fit.ui.components.FocusCard
 import com.qinglv.fit.ui.components.FocusSheet
 import com.qinglv.fit.ui.components.FocusDialog
 import com.qinglv.fit.ui.components.FocusBanner
@@ -50,10 +51,13 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,9 +85,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qinglv.fit.data.ExerciseCatalog
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.ExerciseGuide
 import com.qinglv.fit.data.model.SplitDay
 import com.qinglv.fit.data.model.TreadmillSession
@@ -120,6 +126,7 @@ import kotlinx.coroutines.delay
 fun TrainScreen(
     uiState: MainUiState,
     onChooseExercises: (SplitDay, Set<String>) -> Unit,
+    onSaveSplitPlan: (Map<SplitDay, Set<BodyPart>>) -> Unit,
     onSaveLoad: (String, ExerciseLoad) -> Unit,
     onToggleExercise: (SplitDay, String) -> Unit,
     onCompleteSplitCheckIn: (SplitDay) -> Unit,
@@ -129,8 +136,9 @@ fun TrainScreen(
 ) {
     var modeIndex by rememberSaveable { mutableIntStateOf(0) } // 0 = 无氧, 1 = 有氧
     var selectedSplit by rememberSaveable { mutableStateOf(SplitDay.PUSH) }
-    var editLoad by remember { mutableStateOf<ExerciseGuide?>(null) }
-    var activeExercise by remember { mutableStateOf<ExerciseGuide?>(null) }
+    var editLoad by remember { mutableStateOf<Pair<SplitDay, ExerciseGuide>?>(null) }
+    var activeExercise by remember { mutableStateOf<Pair<SplitDay, ExerciseGuide>?>(null) }
+    var showSplitPlanCard by remember { mutableStateOf(false) }
     var showAddCardioSheet by remember { mutableStateOf(false) }
 
     Column(
@@ -150,32 +158,63 @@ fun TrainScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     color = InkCharcoal
                 )
-                AnimatedVisibility(
-                    visible = modeIndex == 1,
-                    enter = fadeIn(tween(160)) + scaleIn(tween(160), initialScale = 0.92f),
-                    exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .applePressable(scaleDown = 0.94f) { showAddCardioSheet = true }
-                            .clip(CircleShape)
-                            .background(AppleObsidian)
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                Box(contentAlignment = Alignment.CenterEnd) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = modeIndex == 0,
+                        enter = fadeIn(tween(160)) + scaleIn(tween(160), initialScale = 0.92f),
+                        exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = "记录跑步",
-                            tint = PureIvory,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Text(
-                            text = "记跑步",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = PureIvory
-                        )
+                        Row(
+                            modifier = Modifier
+                                .applePressable(scaleDown = 0.94f) { showSplitPlanCard = true }
+                                .clip(CircleShape)
+                                .background(PureIvory)
+                                .border(1.dp, HairlineSand, CircleShape)
+                                .padding(horizontal = 13.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = "搭配三分化部位",
+                                tint = InkCharcoal,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "搭配部位",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = InkCharcoal
+                            )
+                        }
+                    }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = modeIndex == 1,
+                        enter = fadeIn(tween(160)) + scaleIn(tween(160), initialScale = 0.92f),
+                        exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.92f)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .applePressable(scaleDown = 0.94f) { showAddCardioSheet = true }
+                                .clip(CircleShape)
+                                .background(AppleObsidian)
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = "记录跑步",
+                                tint = PureIvory,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text(
+                                text = "记跑步",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = PureIvory
+                            )
+                        }
                     }
                 }
             }
@@ -206,8 +245,8 @@ fun TrainScreen(
                     selectedSplit = selectedSplit,
                     onChooseExercises = onChooseExercises,
                     onSelectSplit = { selectedSplit = it },
-                    onEditLoad = { editLoad = it },
-                    onOpenExercise = { activeExercise = it },
+                    onEditLoad = { editLoad = selectedSplit to it },
+                    onOpenExercise = { activeExercise = selectedSplit to it },
                     onToggleExercise = onToggleExercise,
                     onCompleteSplit = onCompleteSplitCheckIn
                 )
@@ -220,27 +259,38 @@ fun TrainScreen(
         }
     }
 
-    activeExercise?.let { guide ->
-        val doneSet = uiState.completedIdsFor(guide.splitDay)
+    activeExercise?.let { (splitDay, guide) ->
+        val doneSet = uiState.completedIdsFor(splitDay)
         ExerciseDetailSheet(
             guide = guide,
             isCompleted = guide.id in doneSet,
             covered = editLoad != null,
             load = uiState.plans[guide.id],
-            onEditLoad = { editLoad = guide },
+            onEditLoad = { editLoad = splitDay to guide },
             onToggleComplete = {
-                onToggleExercise(guide.splitDay, guide.id)
+                onToggleExercise(splitDay, guide.id)
                 activeExercise = null
             },
             onDismiss = { activeExercise = null }
         )
     }
 
-    editLoad?.let { guide ->
+    editLoad?.let { (splitDay, guide) ->
         LoadDialog(guide, uiState.plans[guide.id], uiState.trainingHistory[guide.id].orEmpty(),
-            guide.id in uiState.completedIdsFor(guide.splitDay), uiState.todayEpochDay,
+            guide.id in uiState.completedIdsFor(splitDay), uiState.todayEpochDay,
             onDismiss = { editLoad = null },
             onSave = { onSaveLoad(guide.id, it); editLoad = null })
+    }
+
+    if (showSplitPlanCard) {
+        SplitPlanCard(
+            currentPlan = uiState.splitPlan,
+            onDismiss = { showSplitPlanCard = false },
+            onSave = { plan ->
+                onSaveSplitPlan(plan)
+                showSplitPlanCard = false
+            }
+        )
     }
 
     if (showAddCardioSheet) {
@@ -275,10 +325,10 @@ private fun StrengthSplitContent(
 ) {
     val haptic = LocalHapticFeedback.current
     val doneIds = uiState.completedIdsFor(selectedSplit)
-    val exercises = ExerciseCatalog.exercisesFor(selectedSplit, uiState.choices, doneIds)
-    var choosing by remember(selectedSplit) { mutableStateOf(false) }
+    val exercises = ExerciseCatalog.exercisesFor(selectedSplit, uiState.choices, doneIds, uiState.splitPlan)
+    var choosing by remember(selectedSplit, uiState.splitPlan) { mutableStateOf(false) }
     if (choosing) {
-        ExerciseChoiceSheet(selectedSplit, uiState.choices, doneIds,
+        ExerciseChoiceSheet(selectedSplit, uiState.splitPlan, uiState.choices, doneIds,
             onDismiss = { choosing = false },
             onSave = {
                 onChooseExercises(selectedSplit, it)
@@ -288,11 +338,12 @@ private fun StrengthSplitContent(
     val doneCount = exercises.count { it.id in doneIds }
     val remaining = exercises.size - doneCount
     val nextExercise = exercises.firstOrNull { it.id !in doneIds }
+    val selectedTitle = ExerciseCatalog.dayTitle(selectedSplit, uiState.splitPlan)
     var confirmAll by remember(selectedSplit) { mutableStateOf(false) }
     if (confirmAll) {
         FocusDialog(
             onDismissRequest = { confirmAll = false },
-            title = { Text("完成今日${selectedSplit.shortTitle}？") },
+            title = { Text("完成今日${selectedTitle}？") },
             text = { Text("将剩余 $remaining 个动作全部标为完成，并记一次今日力量打卡。") },
             confirmButton = {
                 TextButton(onClick = {
@@ -342,15 +393,20 @@ private fun StrengthSplitContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = split.shortTitle,
+                            text = ExerciseCatalog.dayTitle(split, uiState.splitPlan),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = fg
+                            color = fg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = split.compactMuscles(),
+                            text = ExerciseCatalog.daySubtitle(split, uiState.splitPlan),
                             fontSize = 11.sp,
-                            color = if (isSelected) AppleObsidian else InkMist
+                            color = if (isSelected) AppleObsidian else InkMist,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
                 }
@@ -359,7 +415,7 @@ private fun StrengthSplitContent(
 
         item {
             FocusBanner(
-                headline = "${selectedSplit.shortTitle}训练  $doneCount / ${exercises.size}",
+                headline = "${ExerciseCatalog.bannerTitle(selectedSplit, uiState.splitPlan)}  $doneCount / ${exercises.size}",
                 progress = doneCount.toFloat() / exercises.size.coerceAtLeast(1),
                 action = when {
                     nextExercise == null -> null
@@ -477,7 +533,7 @@ private fun ExerciseDetailSheet(
     onDismiss: () -> Unit
 ) {
     var showPeak by remember { mutableStateOf(false) }
-    var isPlaying by remember(guide.id) { mutableStateOf(!guide.countSteps) }
+    var isPlaying by remember(guide.id) { mutableStateOf(!guide.singleFrame) }
     var showBackAnatomy by remember(guide.id) { mutableStateOf(guide.preferBackView) }
     var stepsExpanded by remember(guide.id) { mutableStateOf(false) }
 
@@ -488,39 +544,62 @@ private fun ExerciseDetailSheet(
         }
     }
 
-    FocusSheet(onDismiss) {
+    FocusCard(onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp)
-                .padding(bottom = 28.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = guide.nameZh,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                StatusPill(
-                    text = guide.targetMuscle,
-                    textColor = InkSlate,
-                    backgroundColor = SoftLinen
-                )
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        text = guide.nameZh,
+                        fontSize = 19.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InkCharcoal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${guide.targetMuscle} · ${guide.postureTag}",
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        color = InkSlate,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(SoftLinen)
+                        .applePressable(scaleDown = 0.9f, onClick = onDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "关闭卡片",
+                        tint = InkSlate,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            LoadLink(guide, load, onEditLoad)
-            // Side-by-side white studio card: Monochrome animated pose + 3D flipping Apple Pink MuscleMap
+            // Side-by-side white studio card: Monochrome animated pose + 3D flipping MuscleMap
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(238.dp)
+                    .height(252.dp)
                     .clip(RoundedCornerShape(22.dp))
                     .background(PureIvory)
                     .border(0.8.dp, HairlineSand, RoundedCornerShape(22.dp))
@@ -535,8 +614,7 @@ private fun ExerciseDetailSheet(
                         targetState = showPeak,
                         animationSpec = tween(durationMillis = 200),
                         label = "poseCrossfade",
-                        modifier = Modifier
-                            .fillMaxSize()
+                        modifier = Modifier.fillMaxSize()
                     ) { peak ->
                         AssetExerciseImage(
                             assetPath = if (peak) guide.peakAsset else guide.startAsset,
@@ -547,22 +625,40 @@ private fun ExerciseDetailSheet(
                         )
                     }
 
-                    if (!guide.countSteps) Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(4.dp)
-                            .applePressable(scaleDown = 0.9f) { isPlaying = !isPlaying }
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .background(SoftLinen),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "暂停演示" else "自动演示",
-                            tint = InkCharcoal,
-                            modifier = Modifier.size(16.dp)
-                        )
+                    if (!guide.singleFrame) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(4.dp)
+                                .applePressable(scaleDown = 0.9f) { isPlaying = !isPlaying }
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(SoftLinen),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (isPlaying) "暂停演示" else "自动演示",
+                                tint = InkCharcoal,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(4.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(SoftLinen.copy(alpha = 0.92f))
+                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = if (showPeak) "顶峰" else "起始",
+                                fontSize = 11.sp,
+                                lineHeight = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = InkSlate
+                            )
+                        }
                     }
                 }
 
@@ -600,17 +696,49 @@ private fun ExerciseDetailSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            val loadPrompt = when {
+                guide.countSeconds -> "设置组数与秒数"
+                guide.bodyweight -> "设置组次"
+                guide.countSteps -> "设置步数与重量"
+                else -> "设置组次与重量"
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(SoftLinen)
+                    .clickable(onClick = onEditLoad)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = load?.summary(guide) ?: loadPrompt,
+                    fontSize = 13.sp,
+                    fontWeight = if (load == null) FontWeight.Medium else FontWeight.SemiBold,
+                    color = if (load == null) InkSlate else InkCharcoal
+                )
+                Icon(
+                    imageVector = Icons.Rounded.Edit,
+                    contentDescription = "编辑训练负荷",
+                    tint = InkSlate,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Single concise key cue always visible
             Text(
                 text = guide.quickTip,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
+                fontSize = 13.5.sp,
+                lineHeight = 19.sp,
                 color = InkCharcoal
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Default-collapsed detailed steps & breathing
             CollapsibleSection(
@@ -619,7 +747,7 @@ private fun ExerciseDetailSheet(
                 onToggle = { stepsExpanded = !stepsExpanded },
                 containerColor = SoftLinen.copy(alpha = 0.65f),
                 borderColor = HairlineSand,
-                cornerRadius = 18.dp
+                cornerRadius = 16.dp
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     guide.steps.forEachIndexed { idx, step ->
@@ -654,7 +782,7 @@ private fun ExerciseDetailSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             PressablePillButton(
                 text = if (isCompleted) "取消完成" else "完成动作并返回",
                 onClick = onToggleComplete,

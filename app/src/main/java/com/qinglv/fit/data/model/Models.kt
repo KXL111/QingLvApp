@@ -46,6 +46,25 @@ data class CheckInRecord(
     }
 }
 
+enum class BodyPart(
+    val id: String,
+    val label: String,
+    val musclesHint: String
+) {
+    CHEST("chest", "胸", "胸大肌"),
+    BACK("back", "背", "背阔肌 · 后束"),
+    SHOULDERS("shoulders", "肩", "三角肌"),
+    BICEPS("biceps", "二头", "肱二头肌 · 前臂"),
+    TRICEPS("triceps", "三头", "肱三头肌"),
+    LEGS("legs", "臀腿", "股四 · 臀 · 腘绳 · 小腿")
+}
+
+data class SplitPreset(
+    val id: String,
+    val name: String,
+    val plan: Map<SplitDay, Set<BodyPart>>
+)
+
 enum class SplitDay(
     val id: String,
     val shortTitle: String,
@@ -79,6 +98,7 @@ enum class SplitDay(
 data class ExerciseGuide(
     val id: String,
     val splitDay: SplitDay,
+    val bodyPart: BodyPart,
     val nameZh: String,
     val nameEn: String,
     val targetMuscle: String,
@@ -91,10 +111,12 @@ data class ExerciseGuide(
     val secondaryMuscles: List<String> = emptyList(),
     val preferBackView: Boolean = false,
     val bodyweight: Boolean = false,
-    val countSteps: Boolean = false
+    val countSteps: Boolean = false,
+    val countSeconds: Boolean = false
 ) {
-    val startAsset: String get() = if (countSteps) peakAsset else "exercises/$id-start.webp"
-    val peakAsset: String get() = if (countSteps) "exercises/$id-main.webp" else "exercises/$id-peak.webp"
+    val singleFrame: Boolean get() = countSteps || countSeconds
+    val startAsset: String get() = if (singleFrame) peakAsset else "exercises/$id-start.webp"
+    val peakAsset: String get() = if (singleFrame) "exercises/$id-main.webp" else "exercises/$id-peak.webp"
 }
 
 data class MetricPreset(

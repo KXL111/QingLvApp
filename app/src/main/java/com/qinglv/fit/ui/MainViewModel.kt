@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.qinglv.fit.data.ExerciseCatalog
 import com.qinglv.fit.data.local.QingLvDbHelper
 import com.qinglv.fit.data.model.BodyMetric
+import com.qinglv.fit.data.model.BodyPart
 import com.qinglv.fit.data.model.BodyRecord
 import com.qinglv.fit.data.model.CheckInRecord
 import com.qinglv.fit.data.model.SplitDay
@@ -40,6 +41,7 @@ data class MainUiState(
     val plans: Map<String, ExerciseLoad> = emptyMap(),
     val trainingHistory: Map<String, List<TrainingEntry>> = emptyMap(),
     val choices: Set<String> = emptySet(),
+    val splitPlan: Map<SplitDay, Set<BodyPart>> = ExerciseCatalog.defaultSplitPlan,
     val todayCompletions: Set<String> = emptySet(),
     val streakSummary: StreakSummary = StreakSummary(0, 0, 0, false),
     val snackbar: SnackbarNotice? = null
@@ -112,6 +114,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             treadmillSessions = sessions,
             checkIns = checkIns,
             choices = db.choices(),
+            splitPlan = db.splitPlan(),
             plans = db.exercisePlans(),
             trainingHistory = db.recentTraining(),
             todayCompletions = completions,
@@ -211,23 +214,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun chooseExercises(day: SplitDay, selection: Set<String>) {
+    fun saveSplitPlan(plan: Map<SplitDay, Set<BodyPart>>) {
+        if (!ExerciseCatalog.isValidSplitPlan(plan)) return
         runDb {
-            val options = ExerciseCatalog.pairs(day).map { it.second.id }.toSet()
-            db.chooseExercises(options, selection)
-            reload("已更新${day.shortTitle}动作")
+            db.saveSplitPlan(plan)
+            reload("已更新三分化部位搭配")
         }
     }
 
-    private fun trainingList(day: SplitDay, completed: Set<String>) =
-        ExerciseCatalog.exercisesFor(day, db.choices(), completed.map { it.substringAfter(':') }.toSet())
+    fun chooseExercises(day: SplitDay, selection: Set<String>) {
+        runDb {
+            val plan = db.splitPlan()
+            val options = ExerciseCatalog.pairs(day, plan).map { it.second.id }.toSet()
+            db.chooseExercises(options, selection)
+            reload("已更新${ExerciseCatalog.dayTitle(day, plan)}动作")
+        }
+    }
+
+    private fun trainingList(day: SplitDay, completed: Set<String>, plan: Map<SplitDay, Set<BodyPart>>) =
+        ExerciseCatalog.exercisesFor(
+            day,
+            db.choices(),
+            completed.filter { it.startsWith("${day.id}:") }.map { it.removePrefix("${day.id}:") }.toSet(),
+            plan
+        )
 
     fun toggleExercise(splitDay: SplitDay, exerciseId: String) {
         runDb {
             val today = LocalDate.now().toEpochDay()
             val key = "${splitDay.id}:$exerciseId"
             val existing = db.getCompletionsForDate(today)
-            if (trainingList(splitDay, existing).none { it.id == exerciseId }) {
+            val plan = db.splitPlan()
+            if (trainingList(splitDay, existing, plan).none { it.id == exerciseId }) {
                 reload()
                 return@runDb
             }
@@ -236,13 +254,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             db.setExerciseCompleted(today, splitDay.id, exerciseId, nextDone)
 
             val updatedCompletions = db.getCompletionsForDate(today)
-            val splitExercises = trainingList(splitDay, updatedCompletions)
+            val splitExercises = trainingList(splitDay, updatedCompletions, plan)
             val allDoneNow = splitExercises.all { "${splitDay.id}:${it.id}" in updatedCompletions }
 
             var message: String? = null
             if (nextDone && allDoneNow) {
                 db.addCheckInFlag(today, CheckInRecord.MASK_STRENGTH)
-                message = "已完成今日${splitDay.shortTitle}，自动为你打卡"
+                message = "已完成今日${ExerciseCatalog.dayTitle(splitDay, plan)}，自动为你打卡"
             }
             reload(message)
         }
@@ -251,14 +269,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun completeSplitCheckIn(splitDay: SplitDay) {
         runDb {
             val today = LocalDate.now().toEpochDay()
-            val splitExercises = trainingList(splitDay, db.getCompletionsForDate(today))
+            val plan = db.splitPlan()
+            val splitExercises = trainingList(splitDay, db.getCompletionsForDate(today), plan)
             db.writableDatabase.transaction {
                 splitExercises.forEach { ex ->
                     db.setExerciseCompleted(today, splitDay.id, ex.id, true)
                 }
                 db.addCheckInFlag(today, CheckInRecord.MASK_STRENGTH)
             }
-            reload("今日${splitDay.shortTitle}打卡成功")
+            reload("今日${ExerciseCatalog.dayTitle(splitDay, plan)}打卡成功")
         }
     }
 

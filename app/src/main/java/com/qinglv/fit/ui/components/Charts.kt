@@ -25,10 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -43,6 +42,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qinglv.fit.domain.FitnessAnalytics
@@ -52,6 +58,9 @@ import com.qinglv.fit.ui.theme.AppleFillSoft
 import com.qinglv.fit.ui.theme.AppleSecondary
 import com.qinglv.fit.ui.theme.AppleSeparator
 import com.qinglv.fit.ui.theme.AppleTertiary
+import com.qinglv.fit.ui.theme.InkCharcoal
+import com.qinglv.fit.ui.theme.TabularNumberStyle
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -121,11 +130,16 @@ fun TrendLineChart(
     unit: String,
     accentColor: Color,
     modifier: Modifier = Modifier,
+    chartHeight: Dp = 190.dp,
+    averageValue: Double? = null,
+    detailed: Boolean = false,
+    onChartTap: (() -> Unit)? = null,
     onScrubChange: ((TrendPoint?) -> Unit)? = null,
     onScrubActiveChange: ((Boolean) -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
     val reveal = remember { Animatable(0f) }
     var selectedIdx by remember(points) { mutableStateOf<Int?>(null) }
 
@@ -141,7 +155,7 @@ fun TrendLineChart(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(chartHeight)
                 .clip(RoundedCornerShape(16.dp))
                 .background(AppleFillSoft),
             contentAlignment = Alignment.Center
@@ -160,35 +174,50 @@ fun TrendLineChart(
     val (chartMin, chartMax) = FitnessAnalytics.axisBounds(rawMin, rawMax)
     val span = chartMax - chartMin
 
+    val yAxisWidth = if (detailed) 42.dp else 38.dp
+    val yFractions = if (detailed) listOf(0f, 0.25f, 0.5f, 0.75f, 1f) else listOf(0f, 0.5f, 1f)
+    val maxIdx = remember(points) { points.indices.maxByOrNull { points[it].value } ?: 0 }
+    val minIdx = remember(points) { points.indices.minByOrNull { points[it].value } ?: 0 }
+
+    val badgeStyle = remember {
+        TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+    }
+    val tooltipStyle = remember {
+        TextStyle(color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(6.dp))
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(chartHeight)
         ) {
             Column(
                 modifier = Modifier
-                    .width(38.dp)
-                    .height(190.dp)
-                    .padding(vertical = 8.dp),
+                    .width(yAxisWidth)
+                    .height(chartHeight)
+                    .padding(vertical = if (detailed) 18.dp else 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.End
             ) {
-                val mid = (chartMax + chartMin) / 2.0
-                Text(text = FitnessAnalytics.formatMetricValue(chartMax), fontSize = 11.sp, color = AppleTertiary)
-                Text(text = FitnessAnalytics.formatMetricValue(mid), fontSize = 11.sp, color = AppleTertiary)
-                Text(text = FitnessAnalytics.formatMetricValue(chartMin), fontSize = 11.sp, color = AppleTertiary)
+                yFractions.forEach { frac ->
+                    val tick = chartMax - span * frac
+                    Text(
+                        text = FitnessAnalytics.formatMetricValue(tick),
+                        style = TabularNumberStyle.copy(fontSize = 11.sp, color = AppleTertiary)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(8.dp))
 
             var canvasSize by remember { mutableStateOf(Size.Zero) }
-            val padX = with(density) { 12.dp.toPx() }
-            val padY = with(density) { 12.dp.toPx() }
+            val padX = with(density) { (if (detailed) 14.dp else 12.dp).toPx() }
+            val padY = with(density) { (if (detailed) 24.dp else 12.dp).toPx() }
 
-            val targetCursor = remember(selectedIdx, canvasSize, points, chartMin, span) {
+            val targetCursor = remember(selectedIdx, canvasSize, points, chartMin, span, padX, padY) {
                 val idx = selectedIdx
                 if (idx == null || canvasSize.width <= 0f || points.isEmpty()) {
                     null
@@ -215,8 +244,13 @@ fun TrendLineChart(
                         val current = points[selectedIdx ?: points.lastIndex]
                         contentDescription = "${DateUtils.shortDate(current.dateEpochDay)}，${FitnessAnalytics.formatMetricValue(current.value)} $unit"
                     }
-                    .pointerInput(points) {
+                    .pointerInput(points, onChartTap != null) {
                         detectTapGestures { offset ->
+                            if (onChartTap != null) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onChartTap()
+                                return@detectTapGestures
+                            }
                             val idx = findNearestIndex(offset.x - padX, size.width - 2 * padX, points.size)
                             val next = if (selectedIdx == idx) null else idx
                             if (next != selectedIdx) {
@@ -261,14 +295,28 @@ fun TrendLineChart(
                 val chartH = (size.height - padY * 2).coerceAtLeast(1f)
 
                 val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 10f), 0f)
-                listOf(0f, 0.5f, 1f).forEach { frac ->
+                yFractions.forEach { frac ->
                     val y = padY + chartH * frac
                     drawLine(
-                        color = AppleSeparator.copy(alpha = 0.75f),
+                        color = AppleSeparator.copy(alpha = 0.78f),
                         start = Offset(0f, y),
                         end = Offset(size.width, y),
                         strokeWidth = 1.dp.toPx(),
                         pathEffect = dashEffect
+                    )
+                }
+
+                var meanY: Float? = null
+                if (averageValue != null && averageValue in chartMin..chartMax) {
+                    val avgNorm = ((averageValue - chartMin) / span).toFloat().coerceIn(0f, 1f)
+                    val y = padY + chartH * (1f - avgNorm)
+                    meanY = y
+                    drawLine(
+                        color = accentColor.copy(alpha = 0.45f),
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = 1.2.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
                     )
                 }
 
@@ -297,8 +345,8 @@ fun TrendLineChart(
                             path = fillPath,
                             brush = Brush.verticalGradient(
                                 colors = listOf(
-                                    accentColor.copy(alpha = 0.34f),
-                                    accentColor.copy(alpha = 0.025f)
+                                    accentColor.copy(alpha = if (detailed) 0.30f else 0.34f),
+                                    accentColor.copy(alpha = 0.02f)
                                 ),
                                 startY = coords.minOf { it.y },
                                 endY = padY + chartH
@@ -316,28 +364,121 @@ fun TrendLineChart(
                     }
                 }
 
-                // Subtle nodes for points + pronounced last node
+                // Data nodes
+                val sampleStride = if (coords.size > 45) ((coords.size + 29) / 30) else 1
                 coords.forEachIndexed { idx, pt ->
                     val isLast = idx == coords.lastIndex
-                    if ((coords.size <= 7 || idx == 0 || isLast) && pt.x <= size.width * reveal.value + 12f) {
+                    val isKey = idx == 0 || isLast || (detailed && (idx == minIdx || idx == maxIdx || idx % sampleStride == 0))
+                    val showNode = if (detailed) isKey else (coords.size <= 7 || idx == 0 || isLast)
+                    if (showNode && pt.x <= size.width * reveal.value + 12f) {
                         if (isLast) {
-                            drawCircle(accentColor.copy(alpha = 0.15f), 12.dp.toPx(), pt)
+                            drawCircle(accentColor.copy(alpha = 0.16f), 12.dp.toPx(), pt)
                         }
                         drawCircle(
                             color = AppleCard,
-                            radius = if (isLast) 7.dp.toPx() else 4.dp.toPx(),
+                            radius = when {
+                                isLast -> 7.dp.toPx()
+                                detailed -> 4.2.dp.toPx()
+                                else -> 4.dp.toPx()
+                            },
                             center = pt
                         )
                         drawCircle(
                             color = accentColor,
-                            radius = if (isLast) 4.8.dp.toPx() else 2.5.dp.toPx(),
+                            radius = when {
+                                isLast -> 4.8.dp.toPx()
+                                detailed -> 2.4.dp.toPx()
+                                else -> 2.5.dp.toPx()
+                            },
                             center = pt
                         )
                     }
                 }
 
-                // Spring-gliding crosshair & glowing knob
-                if (targetCursor != null) {
+                // Detailed mode on-chart annotations
+                if (detailed && reveal.value > 0.85f) {
+                    val edgePad = 4.dp.toPx()
+                    val pillHPad = 6.dp.toPx()
+                    val pillVPad = 2.5.dp.toPx()
+                    var meanPillRectTop: Float? = null
+                    var meanPillLeft: Float? = null
+
+                    // Mean pill label anchored on the right of the dashed line
+                    if (averageValue != null && meanY != null) {
+                        val label = "均值 ${FitnessAnalytics.formatMetricValue(averageValue)}"
+                        val result = textMeasurer.measure(label, style = badgeStyle.copy(color = accentColor))
+                        val w = result.size.width + pillHPad * 2
+                        val h = result.size.height + pillVPad * 2
+                        val x = (size.width - w - edgePad).coerceAtLeast(edgePad)
+                        val y = (meanY - h - 4.dp.toPx()).coerceIn(edgePad, (size.height - h - edgePad).coerceAtLeast(edgePad))
+                        meanPillRectTop = y
+                        meanPillLeft = x
+                        drawRoundRect(
+                            color = AppleCard.copy(alpha = 0.94f),
+                            topLeft = Offset(x, y),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(h / 2f)
+                        )
+                        drawRoundRect(
+                            color = accentColor.copy(alpha = 0.28f),
+                            topLeft = Offset(x, y),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(h / 2f),
+                            style = Stroke(0.8.dp.toPx())
+                        )
+                        drawText(result, topLeft = Offset(x + pillHPad, y + pillVPad))
+                    }
+
+                    // High / Low callouts when not actively scrubbing
+                    if (targetCursor == null && points.size >= 2 && rawMax > rawMin) {
+                        fun drawCallout(pt: Offset, label: String, preferAbove: Boolean) {
+                            val result = textMeasurer.measure(
+                                label,
+                                style = badgeStyle.copy(color = InkCharcoal)
+                            )
+                            val w = result.size.width + pillHPad * 2
+                            val h = result.size.height + pillVPad * 2
+                            val x = (pt.x - w / 2f).coerceIn(edgePad, (size.width - w - edgePad).coerceAtLeast(edgePad))
+                            val rawY = if (preferAbove) pt.y - h - 8.dp.toPx() else pt.y + 8.dp.toPx()
+                            val y = rawY.coerceIn(edgePad, (size.height - h - edgePad).coerceAtLeast(edgePad))
+                            val overlapsMean = meanPillRectTop != null && meanPillLeft != null &&
+                                abs(y - meanPillRectTop) < h + 4.dp.toPx() &&
+                                (x + w) > meanPillLeft - 4.dp.toPx()
+                            val finalY = if (overlapsMean) {
+                                if (preferAbove) (pt.y + 8.dp.toPx()).coerceAtMost(size.height - h - edgePad)
+                                else (pt.y - h - 8.dp.toPx()).coerceAtLeast(edgePad)
+                            } else y
+                            drawRoundRect(
+                                color = AppleCard.copy(alpha = 0.94f),
+                                topLeft = Offset(x, finalY),
+                                size = Size(w, h),
+                                cornerRadius = CornerRadius(h / 2f)
+                            )
+                            drawRoundRect(
+                                color = AppleSeparator,
+                                topLeft = Offset(x, finalY),
+                                size = Size(w, h),
+                                cornerRadius = CornerRadius(h / 2f),
+                                style = Stroke(0.8.dp.toPx())
+                            )
+                            drawText(result, topLeft = Offset(x + pillHPad, finalY + pillVPad))
+                        }
+
+                        drawCallout(
+                            coords[maxIdx],
+                            "高 ${FitnessAnalytics.formatMetricValue(rawMax)}",
+                            preferAbove = coords[maxIdx].y > 30.dp.toPx()
+                        )
+                        drawCallout(
+                            coords[minIdx],
+                            "低 ${FitnessAnalytics.formatMetricValue(rawMin)}",
+                            preferAbove = coords[minIdx].y > size.height - 30.dp.toPx()
+                        )
+                    }
+                }
+
+                // Spring-gliding crosshair & glowing knob (+ floating tooltip in detailed mode)
+                if (targetCursor != null && selectedIdx != null) {
                     drawLine(
                         color = accentColor.copy(alpha = 0.35f),
                         start = Offset(smoothCursor.x, padY),
@@ -360,22 +501,55 @@ fun TrendLineChart(
                         radius = 4.dp.toPx(),
                         center = smoothCursor
                     )
+
+                    if (detailed) {
+                        val activePoint = points[selectedIdx!!]
+                        val tipText = "${DateUtils.shortDate(activePoint.dateEpochDay)}  ${FitnessAnalytics.formatMetricValue(activePoint.value)} $unit"
+                        val result = textMeasurer.measure(tipText, style = tooltipStyle)
+                        val hPad = 9.dp.toPx()
+                        val vPad = 4.dp.toPx()
+                        val w = result.size.width + hPad * 2
+                        val h = result.size.height + vPad * 2
+                        val edgePad = 4.dp.toPx()
+                        val x = (smoothCursor.x - w / 2f).coerceIn(edgePad, (size.width - w - edgePad).coerceAtLeast(edgePad))
+                        val aboveY = smoothCursor.y - h - 14.dp.toPx()
+                        val y = if (aboveY >= edgePad) aboveY else (smoothCursor.y + 14.dp.toPx()).coerceAtMost(size.height - h - edgePad)
+                        drawRoundRect(
+                            color = InkCharcoal,
+                            topLeft = Offset(x, y),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(h / 2f)
+                        )
+                        drawText(result, topLeft = Offset(x + hPad, y + vPad))
+                    }
                 }
             }
         }
 
+        // X-axis dates
+        val xIndices = remember(points, detailed) {
+            when {
+                points.size == 1 -> listOf(0)
+                detailed && points.size >= 5 -> {
+                    val last = points.lastIndex
+                    listOf(0, last / 4, last / 2, (last * 3) / 4, last).distinct()
+                }
+                detailed -> points.indices.toList()
+                points.size >= 3 -> listOf(0, points.size / 2, points.lastIndex)
+                else -> listOf(0, points.lastIndex)
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 46.dp, end = 6.dp, top = 4.dp),
-            horizontalArrangement = if (points.size == 1) Arrangement.Center else Arrangement.SpaceBetween
+                .padding(start = yAxisWidth + 8.dp, end = 6.dp, top = 4.dp),
+            horizontalArrangement = if (xIndices.size == 1) Arrangement.Center else Arrangement.SpaceBetween
         ) {
-            Text(text = DateUtils.shortDate(points.first().dateEpochDay), fontSize = 11.sp, color = AppleTertiary)
-            if (points.size >= 3) {
-                Text(text = DateUtils.shortDate(points[points.size / 2].dateEpochDay), fontSize = 11.sp, color = AppleTertiary)
-            }
-            if (points.size >= 2) {
-                Text(text = DateUtils.shortDate(points.last().dateEpochDay), fontSize = 11.sp, color = AppleTertiary)
+            xIndices.forEach { idx ->
+                Text(
+                    text = DateUtils.shortDate(points[idx].dateEpochDay),
+                    style = TabularNumberStyle.copy(fontSize = 11.sp, color = AppleTertiary)
+                )
             }
         }
     }
