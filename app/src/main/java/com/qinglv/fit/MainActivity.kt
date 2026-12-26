@@ -47,7 +47,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.CompositingStrategy
 import com.qinglv.fit.ui.components.FloatingPillNavBar
 import com.qinglv.fit.ui.progress.ProgressScreen
 import com.qinglv.fit.ui.record.RecordScreen
@@ -115,15 +114,11 @@ fun QingLvAppRoot(viewModel: MainViewModel = viewModel()) {
             flingBehavior = PagerDefaults.flingBehavior(pagerState, snapAnimationSpec = tween(130)),
             modifier = Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 86.dp)
         ) { page ->
-            // 横滑时复用整页绘制结果，停止后释放离屏图层。
             val pageModifier = Modifier.graphicsLayer {
                 // 点按只移动目标页一小段，手势滑动仍由 Pager 控制。
                 translationX = if (!pagerState.isScrollInProgress && page == pagerState.currentPage) {
                     -tapOffset.value.coerceIn(-1f, 1f) * 14.dp.toPx()
                 } else 0f
-                compositingStrategy = if (pagerState.isScrollInProgress) {
-                    CompositingStrategy.Offscreen
-                } else CompositingStrategy.Auto
             }
             when (tabs[page]) {
                 AppTab.RECORD -> RecordScreen(

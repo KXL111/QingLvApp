@@ -155,7 +155,8 @@ fun RecordScreen(
             val missing = uiState.metrics.filterNot { it.id in logged }
             FocusBanner(
                 headline = if (uiState.metrics.isEmpty()) "添加首个指标"
-                    else "今日记录  ${uiState.metrics.size - missing.size} / ${uiState.metrics.size}",
+                    else "今日记录",
+                count = if (uiState.metrics.isEmpty()) null else "${uiState.metrics.size - missing.size} / ${uiState.metrics.size}",
                 progress = if (uiState.metrics.isEmpty()) null else
                     (uiState.metrics.size - missing.size).toFloat() / uiState.metrics.size,
                 action = if (uiState.metrics.isEmpty()) "添加指标" else "批量记录"
@@ -174,7 +175,6 @@ fun RecordScreen(
             }
         }
 
-        // Ultra-clean metric cards with staggered spring entrance
         items(uiState.metrics.size, key = { uiState.metrics[it].id }) { idx ->
             val metric = uiState.metrics[idx]
             val metricRecords = uiState.recordsFor(metric.id)
@@ -459,7 +459,7 @@ private fun MetricSummaryCard(
                             value = latestValue,
                             formatter = { FitnessAnalytics.formatMetricValue(it) },
                             style = TabularNumberStyle.copy(
-                                fontSize = 34.sp,
+                                fontSize = 36.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-0.8).sp,
                                 color = InkCharcoal
@@ -469,7 +469,7 @@ private fun MetricSummaryCard(
                         Text(
                             text = "--",
                             style = TabularNumberStyle.copy(
-                                fontSize = 34.sp,
+                                fontSize = 36.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = InkCharcoal
                             )

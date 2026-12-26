@@ -30,11 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,10 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -101,32 +93,12 @@ fun FloatingPillNavBar(
         modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        // 只虚化底座投影，静止与切页时图标保持清晰。
-        Box(
-            Modifier.widthIn(max = 304.dp).fillMaxWidth().height(62.dp)
-                .offset(y = 5.dp)
-                .drawWithCache {
-                    // 静态柔光由圆角渐层绘制，不对导航逐帧应用高斯模糊。
-                    val width = 2.dp.toPx()
-                    val stroke = Stroke(width = width)
-                    onDrawBehind {
-                        repeat(11) { i ->
-                            val spread = i * width
-                            val opacity = (11 - i) / 11f
-                            drawRoundRect(Color(0xFF254656).copy(alpha = 0.09f * opacity * opacity),
-                                Offset(-spread, -spread), Size(size.width + spread * 2, size.height + spread * 2),
-                                CornerRadius(size.height / 2 + spread), style = stroke)
-                        }
-                    }
-                }
-        )
         Surface(
-            modifier = Modifier.widthIn(max = 304.dp).fillMaxWidth().height(62.dp)
-                .shadow(7.dp, CircleShape, ambientColor = Color(0x18223F47), spotColor = Color(0x25223F47)),
-            shape = CircleShape,
-            color = AppleCard.copy(alpha = 0.86f),
-            border = BorderStroke(1.dp, Brush.verticalGradient(
-                listOf(Color.White, Color.White.copy(alpha = 0.38f))))
+            modifier = Modifier.widthIn(max = 304.dp).fillMaxWidth().height(62.dp),
+            shape = RoundedCornerShape(22.dp),
+            color = AppleCard,
+            border = BorderStroke(1.dp, AppleSeparator),
+            shadowElevation = 2.dp
         ) {
             BoxWithConstraints(
                 modifier = Modifier
@@ -142,10 +114,8 @@ fun FloatingPillNavBar(
                         }
                         .width(tabWidth)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(27.dp))
-                        .background(Brush.verticalGradient(listOf(
-                            AppleGreenSoft.copy(alpha = 0.55f), AppleGreenSoft.copy(alpha = 0.94f)
-                        )))
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(AppleGreenSoft)
                 )
 
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -154,14 +124,14 @@ fun FloatingPillNavBar(
                         val interactionSource = remember { MutableInteractionSource() }
                         val pressed by interactionSource.collectIsPressedAsState()
                         fun proximity() = (1f - kotlin.math.abs(continuousPosition() - index)).coerceIn(0f, 1f)
-                        val contentColor = lerp(AppleSecondary, AppleObsidian, proximity())
+                        val contentColor = if (isSelected) AppleObsidian else AppleSecondary
 
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .graphicsLayer { scaleX = if (pressed) 0.95f else 1f; scaleY = scaleX }
-                                .clip(RoundedCornerShape(27.dp))
+                                .clip(RoundedCornerShape(18.dp))
                                 .semantics { selected = isSelected }
                                 .clickable(
                                     interactionSource = interactionSource,
@@ -216,7 +186,7 @@ fun SegmentedPillToggle(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(height / 2))
+            .clip(RoundedCornerShape(13.dp))
             .background(AppleFill.copy(alpha = 0.72f))
             .padding(3.dp)
     ) {
@@ -229,16 +199,10 @@ fun SegmentedPillToggle(
 
         Box(
             modifier = Modifier
-                .offset(x = offsetX)
+                .offset { androidx.compose.ui.unit.IntOffset(offsetX.roundToPx(), 0) }
                 .width(segmentWidth)
                 .fillMaxHeight()
-                .shadow(
-                    elevation = 4.dp,
-                    shape = RoundedCornerShape((height - 6.dp) / 2),
-                    ambientColor = Color.Black.copy(alpha = 0.08f),
-                    spotColor = Color.Black.copy(alpha = 0.08f)
-                )
-                .clip(RoundedCornerShape((height - 6.dp) / 2))
+                .clip(RoundedCornerShape(10.dp))
                 .background(activeColor)
         )
 
@@ -254,7 +218,7 @@ fun SegmentedPillToggle(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape((height - 6.dp) / 2))
+                        .clip(RoundedCornerShape(10.dp))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -284,24 +248,19 @@ fun SegmentedPillToggle(
 @Composable
 fun SoftCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 20.dp,
     containerColor: Color = AppleCard,
     borderColor: Color = Color.Transparent,
     content: @Composable () -> Unit
 ) {
     val isWhiteCard = containerColor == AppleCard
     Surface(
-        modifier = modifier.shadow(
-            elevation = if (isWhiteCard) 8.dp else 0.dp,
-            shape = RoundedCornerShape(cornerRadius),
-            ambientColor = Color.Black.copy(alpha = 0.035f),
-            spotColor = Color.Black.copy(alpha = 0.045f)
-        ),
+        modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
         color = containerColor,
         border = when {
             borderColor != Color.Transparent -> BorderStroke(0.6.dp, borderColor)
-            isWhiteCard -> BorderStroke(0.5.dp, Color.Black.copy(alpha = 0.035f))
+            isWhiteCard -> BorderStroke(0.75.dp, AppleSeparator)
             else -> null
         },
         shadowElevation = 0.dp
@@ -350,10 +309,10 @@ fun PressablePillButton(
         modifier = modifier
             .applePressable(enabled = enabled, scaleDown = 0.955f, onClick = onClick)
             .height(height)
-            .clip(RoundedCornerShape(height / 2))
+            .clip(RoundedCornerShape(13.dp))
             .background(containerColor)
             .then(
-                if (borderColor != null) Modifier.border(1.dp, borderColor, RoundedCornerShape(height / 2))
+                if (borderColor != null) Modifier.border(1.dp, borderColor, RoundedCornerShape(13.dp))
                 else Modifier
             )
             .padding(horizontal = 20.dp),

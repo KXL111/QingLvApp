@@ -3,14 +3,17 @@ package com.qinglv.fit.ui.theme
 import androidx.compose.ui.graphics.Color
 import com.qinglv.fit.data.model.BodyMetric
 
+val TrainingInk = Color(0xFF093F38)
+val TrainingMint = Color(0xFFA1F4CE)
+
 // 操作统一用青绿，蓝紫区分体重和体脂，橙色标记有氧数据。
-val AppleBg = Color(0xFFF2F7F6)
+val AppleBg = Color(0xFFF3F7F5)
 val AppleCard = Color.White
 val AppleFill = Color(0xFFDCE9E6)
 val AppleFillSoft = Color(0xFFEAF3F1)
-val AppleSeparator = Color(0xFFD7E5E2)
-val AppleObsidian = Color(0xFF005D54)
-val AppleLabel = Color(0xFF102F34)
+val AppleSeparator = Color(0xFFDFEAE5)
+val AppleObsidian = Color(0xFF00594F)
+val AppleLabel = Color(0xFF102D2B)
 val AppleSecondary = Color(0xFF425E62)
 val AppleTertiary = Color(0xFF536D71)
 val MineralBlue = Color(0xFF165CB9)
@@ -19,7 +22,7 @@ val SlateViolet = Color(0xFF7040B9)
 val SlateVioletSoft = Color(0xFFF1E9FF)
 val BotanicalGreen = Color(0xFF006D59)
 val BotanicalGreenLight = Color(0xFF17BD93)
-val BotanicalGreenSoft = Color(0xFFD1F3E8)
+val BotanicalGreenSoft = Color(0xFFD5F5E9)
 
 fun BodyMetric.accentColor() = when (id) {
     "weight" -> MineralBlue

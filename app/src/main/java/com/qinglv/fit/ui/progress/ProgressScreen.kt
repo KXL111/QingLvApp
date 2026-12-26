@@ -230,11 +230,8 @@ fun ProgressScreen(
         }
 
         item {
-            val tint = activeMetric?.accentColor() ?: AppleGreen
-            SoftCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
-                Column(Modifier.background(Brush.verticalGradient(
-                    listOf(tint.copy(alpha = 0.085f), Color.Transparent, Color.Transparent)
-                )).padding(18.dp)) {
+            SoftCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -375,7 +372,7 @@ fun ProgressScreen(
                 uiState.checkIns.values.count { it.isChecked && it.dateEpochDay in start..uiState.todayEpochDay }
             }
             AppleStaggeredAppear(index = 0) {
-                SoftCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 22.dp) {
+                SoftCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier

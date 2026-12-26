@@ -39,7 +39,6 @@ private class Panel(
     val dismiss: () -> Unit,
     val body: @Composable ColumnScope.() -> Unit
 ) {
-    var settled by mutableStateOf(false)
     var closing by mutableStateOf(false)
 }
 
@@ -61,25 +60,24 @@ internal fun FocusSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.
 internal fun PanelHost(
     gripColor: Color,
     scrim: Color,
-    panelModifier: Modifier = Modifier,
-    content: @Composable (() -> Boolean) -> Unit
+    content: @Composable () -> Unit
 ) {
     val slot = remember { mutableStateOf<Panel?>(null) }
     CompositionLocalProvider(LocalPanel provides slot) {
         Box(Modifier.fillMaxSize()) {
             val panel = slot.value
             Box(if (panel == null) Modifier else Modifier.clearAndSetSemantics { }) {
-                content { panel != null && panel.settled && !panel.closing }
+                content()
             }
             if (panel != null) key(panel) {
-                PanelOverlay(panel, gripColor, scrim, panelModifier)
+                PanelOverlay(panel, gripColor, scrim)
             }
         }
     }
 }
 
 @Composable
-private fun BoxScope.PanelOverlay(panel: Panel, gripColor: Color, scrim: Color, panelModifier: Modifier) {
+private fun BoxScope.PanelOverlay(panel: Panel, gripColor: Color, scrim: Color) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -94,11 +92,10 @@ private fun BoxScope.PanelOverlay(panel: Panel, gripColor: Color, scrim: Color, 
     BackHandler { close() }
     LaunchedEffect(closing) {
         if (closing) {
-            progress.animateTo(0f, tween(125))
+            progress.animateTo(0f, tween(115))
             panel.dismiss()
         } else {
-            progress.animateTo(1f, tween(185, easing = LinearOutSlowInEasing))
-            panel.settled = true
+            progress.animateTo(1f, tween(160, easing = LinearOutSlowInEasing))
         }
     }
     Box(
@@ -126,9 +123,9 @@ private fun BoxScope.PanelOverlay(panel: Panel, gripColor: Color, scrim: Color, 
                 onDragStopped = { velocity -> drag.finish(velocity) }
             ),
         color = Color.White,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
-        Column(panelModifier.navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(80.dp, 44.dp).clickable(onClickLabel = "收起面板") {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

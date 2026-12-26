@@ -369,7 +369,7 @@ private fun StrengthSplitContent(
                 SplitDay.entries.forEach { split ->
                     val isSelected = split == selectedSplit
                     val bg by animateColorAsState(
-                        targetValue = if (isSelected) AppleGreenSoft else PureIvory,
+                        targetValue = if (isSelected) AppleGreenSoft else Color.Transparent,
                         animationSpec = tween(180),
                         label = "splitPillBg"
                     )
@@ -381,12 +381,12 @@ private fun StrengthSplitContent(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(bg)
                             .border(
                                 1.dp,
-                                if (isSelected) AppleGreen else HairlineSand,
-                                RoundedCornerShape(16.dp)
+                                if (isSelected) AppleGreen else Color.Transparent,
+                                RoundedCornerShape(12.dp)
                             )
                             .clickable { onSelectSplit(split) }
                             .padding(vertical = 10.dp),
@@ -402,7 +402,7 @@ private fun StrengthSplitContent(
                         )
                         Text(
                             text = ExerciseCatalog.daySubtitle(split, uiState.splitPlan),
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = if (isSelected) AppleObsidian else InkMist,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -415,7 +415,8 @@ private fun StrengthSplitContent(
 
         item {
             FocusBanner(
-                headline = "${ExerciseCatalog.bannerTitle(selectedSplit, uiState.splitPlan)}  $doneCount / ${exercises.size}",
+                headline = ExerciseCatalog.bannerTitle(selectedSplit, uiState.splitPlan),
+                count = "$doneCount / ${exercises.size}",
                 progress = doneCount.toFloat() / exercises.size.coerceAtLeast(1),
                 action = when {
                     nextExercise == null -> null
@@ -468,12 +469,12 @@ private fun ExerciseGuideCard(
             .fillMaxWidth()
             .applePressable(scaleDown = 0.975f, onClick = onOpen),
         containerColor = if (isCompleted) AppleGreenSoft.copy(alpha = 0.55f) else PureIvory,
-        cornerRadius = 18.dp
+        cornerRadius = 16.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 5.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -496,7 +497,7 @@ private fun ExerciseGuideCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = guide.nameZh,
-                    fontSize = 15.sp, lineHeight = 19.sp,
+                    fontSize = 16.sp, lineHeight = 21.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = InkCharcoal
                 )
@@ -969,7 +970,7 @@ private fun CompactTreadmillRow(
     onDelete: () -> Unit
 ) {
     val pace = FitnessAnalytics.formatPace(session.distanceKm, session.durationMin)
-    SoftCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 18.dp) {
+    SoftCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 16.dp) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
